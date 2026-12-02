@@ -1,0 +1,4523 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Join Academy</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* Layout: sticky stats header, mission chips, two-column (reference | workbench) that stacks on phones */
+:root{
+  --bg:#eef1f8; --surface:#ffffff; --surface2:#f3f5fb; --ink:#161c30; --muted:#5b6386; --line:#d8deee;
+  --navy:#1e2761; --navy2:#2b3570; --teal:#00857a; --amber:#c9781f; --gold:#ffe9b0; --goldL:#8a6a12;
+  --ok:#157a47; --okbg:#e6f6ec; --okline:#9bd9b4; --no:#b23b2e; --nobg:#fbe9e7; --noline:#e4b4ad;
+  --fkbg:#e2f0d9; --fkL:#4a7a35;
+  --dcode:#0f2233;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1322; --surface:#161d33; --surface2:#1d2642; --ink:#eef1fb; --muted:#9aa4c6; --line:#2a3458;
+  --navy:#141a36; --navy2:#1f295a; --teal:#2fb9a8; --amber:#e7a24a; --gold:#5a4a1e; --goldL:#f0d79a;
+  --ok:#53c98a; --okbg:#143027; --okline:#2c6b4c; --no:#f0897b; --nobg:#331a18; --noline:#7a3a33;
+  --fkbg:#1c3222; --fkL:#8fc472; --dcode:#0a1826;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0e1322; --surface:#161d33; --surface2:#1d2642; --ink:#eef1fb; --muted:#9aa4c6; --line:#2a3458;
+  --navy:#141a36; --navy2:#1f295a; --teal:#2fb9a8; --amber:#e7a24a; --gold:#5a4a1e; --goldL:#f0d79a;
+  --ok:#53c98a; --okbg:#143027; --okline:#2c6b4c; --no:#f0897b; --nobg:#331a18; --noline:#7a3a33;
+  --fkbg:#1c3222; --fkL:#8fc472; --dcode:#0a1826;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);margin:0;line-height:1.5;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--navy);z-index:40}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
+button{font-family:var(--body);cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* header */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:linear-gradient(100deg,var(--navy),var(--navy2));color:#fff;box-shadow:0 2px 14px rgba(10,15,40,.28)}
+.head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:11px;margin-right:auto;min-width:0}
+.logo{width:40px;height:40px;border-radius:11px;background:var(--teal);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:20px;color:#04231f;flex:none;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.brand h1{font-size:20px;letter-spacing:.2px}
+.brand p{margin:0;font-size:11.5px;color:#bfc6dd;letter-spacing:.04em;text-transform:uppercase}
+.stats{display:flex;gap:9px;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:11px;padding:6px 11px;min-width:64px;text-align:center;line-height:1.1}
+.stat b{display:block;font-family:var(--display);font-size:18px;font-variant-numeric:tabular-nums}
+.stat span{font-size:10px;color:#cdd3e8;text-transform:uppercase;letter-spacing:.05em}
+.stat.streak b{color:#ffd98a}
+
+/* progress */
+.pbar{height:7px;background:rgba(255,255,255,.16)}
+.pfill{height:100%;background:linear-gradient(90deg,var(--teal),#39d6c3);width:0;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+
+/* mission map */
+.map{display:flex;gap:6px;flex-wrap:wrap;padding-block:12px;align-items:center}
+.lvl{display:flex;gap:6px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:5px 7px}
+.lvl > em{font-style:normal;font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em;padding:0 3px}
+.dot{width:30px;height:30px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface2);color:var(--muted);font-weight:700;font-size:13px;font-family:var(--display);display:grid;place-items:center;transition:transform .12s}
+.dot:hover{transform:translateY(-2px)}
+.dot.done{background:var(--teal);border-color:var(--teal);color:#04231f}
+.dot.current{border-color:var(--amber);box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 32%,transparent);color:var(--ink)}
+.dot.done.current{color:#04231f}
+
+/* main grid */
+main{padding-block:4px 30px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+.panel.ref{box-shadow:0 1px 0 var(--line)}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--teal);font-weight:600}
+.qtitle{font-size:21px;margin:3px 0 2px}
+.scenario{color:var(--muted);font-size:13.5px;margin:0 0 12px}
+.task{background:var(--surface2);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:10px;padding:11px 13px;font-size:15px}
+.task b{color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.chip{font-size:10.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);background:var(--surface2);border:1px solid var(--line);border-radius:20px;padding:3px 9px}
+
+/* data tables */
+.tbl-wrap{overflow-x:auto;margin-top:6px;border-radius:10px;border:1px solid var(--line)}
+table.db{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.db caption{caption-side:top;text-align:left;font-family:var(--mono);font-weight:700;font-size:12px;color:var(--ink);padding:7px 9px 5px;background:var(--surface2)}
+table.db th,table.db td{padding:5px 10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:left;white-space:nowrap}
+table.db th{background:var(--navy);color:#fff;font-weight:600;position:sticky;top:0}
+table.db tr:last-child td{border-bottom:none}
+table.db td:last-child,table.db th:last-child{border-right:none}
+table.db td.k{background:var(--gold)}
+table.db th.k{background:var(--goldL)}
+table.db td.fk{background:var(--fkbg)}
+table.db th.fk{background:var(--fkL)}
+.linkline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.keymono{font-family:var(--mono);font-weight:700;color:var(--ink);background:var(--surface2);border:1px solid var(--line);padding:2px 7px;border-radius:7px;font-size:12px}
+.keytag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:6px}
+.keytag.pk{background:var(--gold);color:var(--goldL)}
+.keytag.fk{background:var(--fkbg);color:var(--fkL)}
+
+/* workbench */
+.wblabel{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.wblabel h3{font-size:14px}
+.ed{width:100%;min-height:118px;resize:vertical;font-family:var(--mono);font-size:14px;line-height:1.55;color:var(--ink);background:var(--surface2);border:1.5px solid var(--line);border-radius:11px;padding:11px 12px;tab-size:2}
+.ed:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 22%,transparent)}
+.btns{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+.btn{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:9px 15px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:7px;transition:transform .1s,background .15s}
+.btn:active{transform:translateY(1px)}
+.btn.run{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn.check{background:var(--teal);color:#04231f;border-color:var(--teal)}
+.btn.ghost{color:var(--muted)}
+.btn:disabled{opacity:.5;cursor:default}
+.hintkey{font-size:11px;color:var(--muted);margin-left:auto;align-self:center}
+
+/* results + feedback */
+.out{margin-top:13px}
+.resbar{font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:600}
+.err{font-family:var(--mono);font-size:13px;color:var(--no);background:var(--nobg);border:1px solid var(--noline);border-radius:10px;padding:10px 12px}
+.fb{border-radius:11px;padding:12px 14px;margin-top:12px;font-size:14.5px;display:flex;gap:10px;align-items:flex-start;border:1px solid}
+.fb .ic{font-size:18px;line-height:1.2;flex:none}
+.fb.ok{background:var(--okbg);border-color:var(--okline);color:var(--ok)}
+.fb.no{background:var(--nobg);border-color:var(--noline);color:var(--no)}
+.fb.hint{background:#fff7e6;border-color:#eccf86;color:var(--amber)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fb.hint{background:#2a2411;border-color:#5a4a1e;color:var(--amber)}}
+:root[data-theme="dark"] .fb.hint{background:#2a2411;border-color:#5a4a1e;color:var(--amber)}
+.fb b{color:inherit}
+.fb code{font-family:var(--mono);font-size:13px;background:rgba(0,0,0,.06);padding:1px 5px;border-radius:5px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fb code{background:rgba(255,255,255,.1)}}
+:root[data-theme="dark"] .fb code{background:rgba(255,255,255,.1)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+
+/* footer bar */
+.foot{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;color:var(--muted);font-size:12px;padding-block:18px}
+.foot button{background:none;border:none;color:var(--muted);text-decoration:underline;font-size:12px;cursor:pointer}
+
+/* victory / confetti */
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+.overlay{position:fixed;inset:0;background:rgba(14,19,34,.78);z-index:70;display:grid;place-items:center;padding:24px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;max-width:440px;width:100%;padding:28px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.card h2{font-size:28px;margin-bottom:6px}
+.card .big{font-family:var(--display);font-size:46px;color:var(--teal);font-variant-numeric:tabular-nums;margin:8px 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120%);background:var(--navy);color:#fff;padding:11px 18px;border-radius:12px;font-weight:600;font-size:14px;z-index:65;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .35s cubic-bezier(.2,.9,.2,1);max-width:90vw}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+
+<canvas id="confetti" hidden></canvas>
+
+<header>
+  <div class="wrap head">
+    <div class="brand">
+      <div class="logo">⋈</div>
+      <div><h1>Join Academy</h1><p>Two-table SQL searches</p></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sSolved">0/36</b><span>Solved</span></div>
+      <div class="stat"><b id="sPoints">0</b><span>Points</span></div>
+      <div class="stat streak"><b id="sStreak">0</b><span>Streak</span></div>
+      <div class="stat"><b id="sTime">0:00</b><span>Time</span></div>
+    </div>
+  </div>
+  <div class="pbar"><div class="pfill" id="pfill"></div></div>
+</header>
+
+<div class="wrap">
+  <div class="map" id="map"></div>
+  <main>
+    <div class="grid">
+      <section class="panel ref" id="refPanel"></section>
+      <section class="panel work">
+        <div class="wblabel"><h3>Your SQL query</h3><span class="hintkey">Run = Ctrl + Enter</span></div>
+        <textarea id="editor" class="ed" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="SQL query editor" placeholder="SELECT ... FROM ... , ... WHERE ... "></textarea>
+        <div class="btns">
+          <button class="btn run" id="btnRun">▶ Run</button>
+          <button class="btn check" id="btnCheck">✓ Check answer</button>
+          <button class="btn ghost" id="btnHint">💡 Hint</button>
+          <button class="btn ghost" id="btnReset" title="Clear the box">↺</button>
+        </div>
+        <div class="out" id="out"></div>
+        <div class="nav">
+          <button class="btn ghost" id="btnPrev">← Previous</button>
+          <button class="btn" id="btnNext">Next →</button>
+        </div>
+      </section>
+    </div>
+    <div class="foot">
+      <span>Join Academy · GCSE Computer Science · two-table SELECT</span>
+      <button id="btnTheme">switch theme</button>
+      <button id="btnResetAll">reset all progress</button>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>/* Self-contained mini-SQL engine for two-table SELECT practice.
+   Supports: SELECT list / * , FROM t1, t2 , WHERE (AND/OR/NOT, brackets, = <> != < > <= >=),
+   ORDER BY field [ASC|DESC]. Double OR single quotes both = string literal (AQA style).
+   Identifiers & keywords case-insensitive. Returns {columns,rows,meta} or {error,code}. */
+(function(root){
+  "use strict";
+  var KW={SELECT:1,FROM:1,WHERE:1,AND:1,OR:1,NOT:1,ORDER:1,BY:1,ASC:1,DESC:1};
+
+  function tokenize(s){
+    var t=[],i=0,n=s.length;
+    while(i<n){
+      var c=s[i];
+      if(/\s/.test(c)){i++;continue;}
+      if(c==='"'||c==="'"){
+        var q=c,j=i+1,buf="";
+        while(j<n&&s[j]!==q){buf+=s[j];j++;}
+        if(j>=n) return {err:"unterminated string (check your speech marks)"};
+        t.push({type:"str",value:buf}); i=j+1; continue;
+      }
+      if(/[0-9]/.test(c)){
+        var k=i; while(k<n&&/[0-9.]/.test(s[k]))k++;
+        t.push({type:"num",value:parseFloat(s.slice(i,k))}); i=k; continue;
+      }
+      if(/[A-Za-z_]/.test(c)){
+        var m=i; while(m<n&&/[A-Za-z0-9_]/.test(s[m]))m++;
+        var w=s.slice(i,m); var up=w.toUpperCase();
+        t.push({type:KW[up]?"kw":"id", value:w, up:up}); i=m; continue;
+      }
+      if(c==="<"){ if(s[i+1]==="="){t.push({type:"op",value:"<="});i+=2;continue;} if(s[i+1]===">"){t.push({type:"op",value:"<>"});i+=2;continue;} t.push({type:"op",value:"<"});i++;continue;}
+      if(c===">"){ if(s[i+1]==="="){t.push({type:"op",value:">="});i+=2;continue;} t.push({type:"op",value:">"});i++;continue;}
+      if(c==="!"){ if(s[i+1]==="="){t.push({type:"op",value:"<>"});i+=2;continue;} return {err:"unexpected '!'"};}
+      if(c==="="){t.push({type:"op",value:"="});i++;continue;}
+      if(c===","){t.push({type:"comma"});i++;continue;}
+      if(c==="("){t.push({type:"lparen"});i++;continue;}
+      if(c===")"){t.push({type:"rparen"});i++;continue;}
+      if(c==="."){t.push({type:"dot"});i++;continue;}
+      if(c===";"){i++;continue;}
+      return {err:"unexpected character '"+c+"'"};
+    }
+    return {toks:t};
+  }
+
+  function Parser(toks){this.t=toks;this.i=0;}
+  Parser.prototype.peek=function(){return this.t[this.i];};
+  Parser.prototype.next=function(){return this.t[this.i++];};
+  Parser.prototype.eofErr=function(){throw {msg:"the query ended unexpectedly"};};
+  Parser.prototype.expectKw=function(up){var tk=this.peek(); if(!tk||tk.type!=="kw"||tk.up!==up) throw {msg:"expected "+up}; this.i++;};
+  Parser.prototype.fieldRef=function(){
+    var tk=this.peek();
+    if(!tk||tk.type!=="id") throw {msg:"expected a field name"};
+    this.i++;
+    if(this.peek()&&this.peek().type==="dot"){
+      this.i++; var f=this.peek();
+      if(!f||f.type!=="id") throw {msg:"expected a field name after '.'"};
+      this.i++; return {table:tk.value, col:f.value};
+    }
+    return {table:null, col:tk.value};
+  };
+  Parser.prototype.parse=function(){
+    this.expectKw("SELECT");
+    var sel=[],star=false;
+    if(this.peek()&&this.peek().type==="op"&&this.peek().value==="*"){/*never*/}
+    // handle * (tokenizer makes '*'? no) -> treat identifier '*'? We detect via char: not tokenized. So support only via special: if peek is op '*'? none. Accept '*' if an 'id' equals '*'? no.
+    // Instead allow '*' through a raw check:
+    if(this.peek()&&this.peek().type==="star"){star=true;this.i++;}
+    else{
+      sel.push(this.fieldRef());
+      while(this.peek()&&this.peek().type==="comma"){this.i++; sel.push(this.fieldRef());}
+    }
+    this.expectKw("FROM");
+    var tables=[];
+    tables.push(this.idName());
+    while(this.peek()&&this.peek().type==="comma"){this.i++; tables.push(this.idName());}
+    var where=null, order=null;
+    if(this.peek()&&this.peek().type==="kw"&&this.peek().up==="WHERE"){this.i++; where=this.orExpr();}
+    if(this.peek()&&this.peek().type==="kw"&&this.peek().up==="ORDER"){
+      this.i++; this.expectKw("BY");
+      var fr=this.fieldRef(); var dir="ASC";
+      if(this.peek()&&this.peek().type==="kw"&&(this.peek().up==="ASC"||this.peek().up==="DESC")){dir=this.peek().up;this.i++;}
+      order={field:fr,dir:dir};
+    }
+    if(this.i<this.t.length) throw {msg:"unexpected text near the end of the query"};
+    return {star:star,sel:sel,tables:tables,where:where,order:order};
+  };
+  Parser.prototype.idName=function(){var tk=this.peek(); if(!tk||tk.type!=="id") throw {msg:"expected a table name"}; this.i++; return tk.value;};
+  Parser.prototype.orExpr=function(){var l=this.andExpr(); while(this.peek()&&this.peek().type==="kw"&&this.peek().up==="OR"){this.i++; var r=this.andExpr(); l={op:"OR",l:l,r:r};} return l;};
+  Parser.prototype.andExpr=function(){var l=this.notExpr(); while(this.peek()&&this.peek().type==="kw"&&this.peek().up==="AND"){this.i++; var r=this.notExpr(); l={op:"AND",l:l,r:r};} return l;};
+  Parser.prototype.notExpr=function(){ if(this.peek()&&this.peek().type==="kw"&&this.peek().up==="NOT"){this.i++; return {op:"NOT",e:this.notExpr()};} return this.primary();};
+  Parser.prototype.primary=function(){
+    if(this.peek()&&this.peek().type==="lparen"){this.i++; var e=this.orExpr(); if(!this.peek()||this.peek().type!=="rparen") throw {msg:"missing )"}; this.i++; return e;}
+    return this.comparison();
+  };
+  Parser.prototype.operand=function(){
+    var tk=this.peek();
+    if(!tk) throw {msg:"expected a value"};
+    if(tk.type==="num"){this.i++; return {kind:"num",v:tk.value};}
+    if(tk.type==="str"){this.i++; return {kind:"str",v:tk.value};}
+    if(tk.type==="id"){return {kind:"field",ref:this.fieldRef()};}
+    throw {msg:"expected a field, number or \"text\""};
+  };
+  Parser.prototype.comparison=function(){
+    var l=this.operand(); var tk=this.peek();
+    if(!tk||tk.type!=="op") throw {msg:"expected a comparison (=, <, >, <=, >=, <>)"};
+    this.i++; var r=this.operand();
+    return {op:"cmp",relop:tk.value,l:l,r:r};
+  };
+
+  function findCol(table,col){ // case-insensitive index
+    var L=col.toLowerCase();
+    for(var i=0;i<table.cols.length;i++) if(table.cols[i].toLowerCase()===L) return i;
+    return -1;
+  }
+  function tableByName(tables,name){ var L=name.toLowerCase(); for(var i=0;i<tables.length;i++) if(tables[i].name.toLowerCase()===L) return tables[i]; return null; }
+
+  function run(tablesInput, sql){
+    var tz=tokenize(sql||"");
+    if(tz.err) return {error:tz.err, code:"syntax"};
+    if(tz.toks.length===0) return {error:"empty query", code:"syntax"};
+    // inject star support: detect '*' char manually (tokenizer ignored it) -> re-handle
+    // simpler: replace in tokenizer missing; do a pre-scan
+    var ast;
+    try{ ast=new Parser(tz.toks).parse(); }
+    catch(e){ return {error:(e&&e.msg)||"syntax error", code:"syntax"}; }
+
+    // resolve FROM tables
+    var froms=[];
+    for(var i=0;i<ast.tables.length;i++){
+      var tb=tableByName(tablesInput,ast.tables[i]);
+      if(!tb) return {error:"there is no table called '"+ast.tables[i]+"'", code:"unknown_table", bad:ast.tables[i]};
+      froms.push(tb);
+    }
+    // resolver for a fieldRef given a combined scope (array of {table,row})
+    function resolve(ref, scope){
+      if(ref.table){
+        var L=ref.table.toLowerCase(), hit=null;
+        for(var s=0;s<scope.length;s++) if(scope[s].table.name.toLowerCase()===L){hit=scope[s];break;}
+        if(!hit) return {err:"table '"+ref.table+"' is not in this query"};
+        var ci=findCol(hit.table,ref.col);
+        if(ci<0) return {err:"there is no field '"+ref.col+"' in "+hit.table.name};
+        return {v:hit.row[ci]};
+      } else {
+        var found=[],val=null;
+        for(var s2=0;s2<scope.length;s2++){var ci2=findCol(scope[s2].table,ref.col); if(ci2>=0){found.push(scope[s2].table.name); val=scope[s2].row[ci2];}}
+        if(found.length===0) return {err:"there is no field called '"+ref.col+"'"};
+        if(found.length>1) return {err:"the field '"+ref.col+"' is in both tables – write it as table."+ref.col, code:"ambiguous"};
+        return {v:val};
+      }
+    }
+    function operandVal(o,scope){ if(o.kind==="num")return {v:o.v}; if(o.kind==="str")return {v:o.v}; return resolve(o.ref,scope); }
+    function cmp(relop,a,b){
+      var num = (typeof a==="number" && typeof b==="number");
+      if(num){ switch(relop){case"=":return a===b;case"<>":return a!==b;case"<":return a<b;case">":return a>b;case"<=":return a<=b;case">=":return a>=b;} }
+      var A=String(a),B=String(b);
+      switch(relop){case"=":return A===B;case"<>":return A!==B;case"<":return A<B;case">":return A>B;case"<=":return A<=B;case">=":return A>=B;}
+      return false;
+    }
+    var evalErr=null, joinSeen={count:0};
+    function ev(node,scope){
+      if(evalErr) return false;
+      if(node.op==="AND"){ return ev(node.l,scope) && ev(node.r,scope); }
+      if(node.op==="OR"){ return ev(node.l,scope) || ev(node.r,scope); }
+      if(node.op==="NOT"){ return !ev(node.e,scope); }
+      if(node.op==="cmp"){
+        var a=operandVal(node.l,scope), b=operandVal(node.r,scope);
+        if(a.err){evalErr={error:a.err,code:a.code||"unknown_column"};return false;}
+        if(b.err){evalErr={error:b.err,code:b.code||"unknown_column"};return false;}
+        // detect join: both operands are fields from different tables with '='
+        if(node.relop==="="&&node.l.kind==="field"&&node.r.kind==="field"){
+          var lt=fieldTable(node.l.ref,scope), rt=fieldTable(node.r.ref,scope);
+          if(lt&&rt&&lt!==rt) joinSeen.count++;
+        }
+        return cmp(node.relop,a.v,b.v);
+      }
+      return false;
+    }
+    function fieldTable(ref,scope){
+      if(ref.table){var L=ref.table.toLowerCase();for(var s=0;s<scope.length;s++)if(scope[s].table.name.toLowerCase()===L)return scope[s].table.name;return null;}
+      var f=null;
+      for(var s2=0;s2<scope.length;s2++){ if(findCol(scope[s2].table,ref.col)>=0){ if(f) return null; f=scope[s2].table.name; } }
+      return f;
+    }
+
+    // build cartesian
+    var rowsA=froms[0].rows, out=[];
+    function buildScope(combo){ var sc=[]; for(var k=0;k<froms.length;k++) sc.push({table:froms[k], row:combo[k]}); return sc; }
+    function recurse(idx,combo){
+      if(evalErr) return;
+      if(idx===froms.length){
+        var scope=buildScope(combo);
+        var keep=true;
+        if(ast.where){ keep=ev(ast.where,scope); if(evalErr) return; }
+        if(keep) out.push(scope);
+        return;
+      }
+      var rs=froms[idx].rows;
+      for(var r=0;r<rs.length;r++){ combo[idx]=rs[r]; recurse(idx+1,combo); if(evalErr) return; }
+    }
+    recurse(0,[]);
+    if(evalErr) return evalErr;
+
+    // order by
+    var orderKeyErr=null;
+    if(ast.order){
+      var okFields=out.map(function(scope){var rv=resolve(ast.order.field,scope); if(rv.err)orderKeyErr=rv.err; return rv.v;});
+      if(orderKeyErr) return {error:orderKeyErr, code:"unknown_column"};
+      var idxArr=out.map(function(_,i){return i;});
+      idxArr.sort(function(a,b){
+        var x=okFields[a],y=okFields[b],c;
+        if(typeof x==="number"&&typeof y==="number")c=x-y; else c=(String(x)<String(y))?-1:(String(x)>String(y)?1:0);
+        return ast.order.dir==="DESC"? -c : c;
+      });
+      out=idxArr.map(function(i){return out[i];});
+    }
+
+    // project
+    var columns=[], rows=[];
+    if(ast.star){
+      for(var f=0;f<froms.length;f++) for(var cc=0;cc<froms[f].cols.length;cc++) columns.push(froms[f].cols[cc]);
+      rows=out.map(function(scope){var r=[];for(var f2=0;f2<froms.length;f2++){var row=scope[f2].row;for(var cc2=0;cc2<row.length;cc2++)r.push(row[cc2]);}return r;});
+    } else {
+      // column names: canonical
+      for(var si=0;si<ast.sel.length;si++){
+        var rr=resolveName(ast.sel[si],froms);
+        if(rr.err) return {error:rr.err, code:rr.code||"unknown_column"};
+        columns.push(rr.name);
+      }
+      rows=out.map(function(scope){
+        return ast.sel.map(function(ref){ return resolve(ref,scope).v; });
+      });
+    }
+    return {columns:columns, rows:rows, meta:{tables:froms.map(function(t){return t.name;}), joinCount:joinSeen.count, hasWhere:!!ast.where, hasOrder:!!ast.order}};
+  }
+
+  function resolveName(ref,froms){
+    if(ref.table){
+      var L=ref.table.toLowerCase(),tb=null;for(var i=0;i<froms.length;i++)if(froms[i].name.toLowerCase()===L)tb=froms[i];
+      if(!tb) return {err:"table '"+ref.table+"' is not in this query"};
+      var ci=findCol(tb,ref.col); if(ci<0) return {err:"there is no field '"+ref.col+"' in "+tb.name};
+      return {name:tb.cols[ci]};
+    }
+    var found=[];for(var j=0;j<froms.length;j++){var c=findCol(froms[j],ref.col);if(c>=0)found.push(froms[j].cols[c]);}
+    if(found.length===0) return {err:"there is no field called '"+ref.col+"'"};
+    if(found.length>1) return {err:"the field '"+ref.col+"' is in both tables – write it as table."+ref.col, code:"ambiguous"};
+    return {name:found[0]};
+  }
+
+  // ---- pre-tokenizer fix for '*' ----
+  var _origTokenize=tokenize;
+  tokenize=function(s){
+    // turn standalone * into a 'star' token by splicing
+    var out=_origTokenize(s.replace(/\*/g," \u0001STAR\u0001 "));
+    if(out.toks) out.toks=out.toks.map(function(t){ if(t.type==="id"&&t.value==="\u0001STAR\u0001") return {type:"star"}; return t;});
+    return out;
+  };
+
+  // ---------------- marking ----------------
+  function tablesOf(q){ return [{name:q.A.name,cols:q.A.cols,rows:q.A.rows},{name:q.B.name,cols:q.B.cols,rows:q.B.rows}]; }
+  function nv(v){ return typeof v==="number"? ("#"+v) : ("$"+v); }
+  function rowKey(r){ return r.map(nv).join("␟"); }
+  function counts(rows){ var m={}; rows.forEach(function(r){var k=rowKey(r);m[k]=(m[k]||0)+1;}); return m; }
+  function multisetEq(a,b){ if(a.length!==b.length)return false; var m=counts(a); for(var i=0;i<b.length;i++){var k=rowKey(b[i]); if(!m[k])return false; m[k]--;} return true; }
+  function seqEq(a,b){ if(a.length!==b.length)return false; for(var i=0;i<a.length;i++) if(rowKey(a[i])!==rowKey(b[i]))return false; return true; }
+  function colSetEq(a,b){ if(a.length!==b.length)return false; var la=a.map(function(x){return String(x).toLowerCase();}).sort(), lb=b.map(function(x){return String(x).toLowerCase();}).sort(); for(var i=0;i<la.length;i++) if(la[i]!==lb[i])return false; return true; }
+  function colSeqEq(a,b){ if(a.length!==b.length)return false; for(var i=0;i<a.length;i++) if(String(a[i]).toLowerCase()!==String(b[i]).toLowerCase())return false; return true; }
+  function subsetOf(a,b){ var mb=counts(b); for(var i=0;i<a.length;i++){var k=rowKey(a[i]); if(!mb[k])return false; mb[k]--;} return true; }
+
+  function mark(q, sql){
+    var tables=tablesOf(q);
+    var res=run(tables, sql);
+    if(res.error){
+      var fb;
+      if(res.code==="ambiguous") fb="The key is in BOTH tables, so write it as table.field – e.g. "+q.A.name+"."+q.key+" = "+q.B.name+"."+q.key+".";
+      else if(res.code==="unknown_table") fb="Check your table names. The two tables are "+q.A.name+" and "+q.B.name+".";
+      else if(res.code==="unknown_column") fb="There is no field with that name. If it is a text value, put it in speech marks (e.g. \"Rock\"). Otherwise check the field spellings and that BOTH tables are listed after FROM.";
+      else if(/speech marks|string/.test(res.error)) fb="Check your speech marks – text values need a \" at the start and end.";
+      else fb="There is a syntax error. Check your keywords, commas and brackets.";
+      return {correct:false, feedback:fb, error:res.error};
+    }
+    var meta=res.meta||{};
+    if(meta.tables && meta.tables.length<2)
+      return {correct:false, feedback:"You need BOTH tables after FROM, separated by a comma.", result:res};
+    // columns
+    if(!colSetEq(res.columns, q.expectedColumns))
+      return {correct:false, feedback:"Check the fields you are displaying – the question asks for "+q.expectedColumns.join(" and ")+".", result:res};
+    // rows
+    var exact = q.order ? seqEq(res.rows,q.expectedRows) : multisetEq(res.rows,q.expectedRows);
+    if(exact){
+      // also require the displayed column ORDER to match for full marks? be lenient: accept either order, note if swapped
+      var note = colSeqEq(res.columns,q.expectedColumns)? "" : " (tip: the usual order is "+q.expectedColumns.join(", ")+")";
+      return {correct:true, feedback:"Correct – well done!"+note, result:res};
+    }
+    // diagnostics
+    if(q.order && multisetEq(res.rows,q.expectedRows))
+      return {correct:false, feedback:"Right rows, wrong order. Check your ORDER BY – ascending (ASC) vs descending (DESC), and the field you sort on.", result:res};
+    if(res.rows.length===0)
+      return {correct:false, feedback:"No rows came back. Check your condition – spelling and capital letters, speech marks around text, and the right operator.", result:res};
+    if((meta.joinCount||0)===0 && res.rows.length>q.expectedRows.length)
+      return {correct:false, feedback:"It looks like every row is paired with every row. Add the join: "+q.A.name+"."+q.key+" = "+q.B.name+"."+q.key+".", result:res};
+    if(subsetOf(q.expectedRows,res.rows))
+      return {correct:false, feedback:"You have some extra rows. Tighten your condition so only the asked-for rows are shown.", result:res};
+    if(subsetOf(res.rows,q.expectedRows))
+      return {correct:false, feedback:"You are missing some rows. Check your condition or operator (e.g. > vs >=).", result:res};
+    return {correct:false, feedback:"Not quite. Compare your result with exactly what the question asks for.", result:res};
+  }
+
+  root.SQLEngine={run:run, mark:mark};
+})(typeof module!=="undefined"&&module.exports?module.exports:(typeof window!=="undefined"?window:this));
+</script>
+<script>const QUESTIONS=[
+ {
+  "id": "q_pets1",
+  "level": 1,
+  "levelName": "Level 1: Make the link",
+  "title": "Pet rescue",
+  "scenario": "Sunny Paws rescue centre keeps owners in one table and their pets in another.",
+  "A": {
+   "name": "tblOwner",
+   "cols": [
+    "OwnerID",
+    "FirstName",
+    "Surname",
+    "Town"
+   ],
+   "rows": [
+    [
+     1,
+     "Sarah",
+     "Price",
+     "Durham"
+    ],
+    [
+     2,
+     "Tom",
+     "Hall",
+     "York"
+    ],
+    [
+     3,
+     "Priya",
+     "Shah",
+     "Leeds"
+    ],
+    [
+     4,
+     "Leo",
+     "Byrne",
+     "Hull"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblPet",
+   "cols": [
+    "PetID",
+    "PetName",
+    "Species",
+    "OwnerID"
+   ],
+   "rows": [
+    [
+     101,
+     "Rex",
+     "Dog",
+     1
+    ],
+    [
+     102,
+     "Bella",
+     "Cat",
+     1
+    ],
+    [
+     103,
+     "Milo",
+     "Dog",
+     2
+    ],
+    [
+     104,
+     "Coco",
+     "Rabbit",
+     3
+    ],
+    [
+     105,
+     "Luna",
+     "Cat",
+     4
+    ]
+   ]
+  },
+  "key": "OwnerID",
+  "task": "Show the <b>first name</b> and <b>pet name</b> of every owner and their pet.",
+  "model": "SELECT FirstName, PetName FROM tblOwner, tblPet WHERE tblOwner.OwnerID = tblPet.OwnerID",
+  "order": false,
+  "skills": [
+   "join",
+   "fields"
+  ],
+  "hints": [
+   "List both tables after FROM, then join them in WHERE.",
+   "Match the primary key to the foreign key: tblOwner.OwnerID = tblPet.OwnerID"
+  ],
+  "revealAnswer": true,
+  "expectedColumns": [
+   "FirstName",
+   "PetName"
+  ],
+  "expectedRows": [
+   [
+    "Sarah",
+    "Bella"
+   ],
+   [
+    "Sarah",
+    "Rex"
+   ],
+   [
+    "Tom",
+    "Milo"
+   ],
+   [
+    "Priya",
+    "Coco"
+   ],
+   [
+    "Leo",
+    "Luna"
+   ]
+  ]
+ },
+ {
+  "id": "q_pets2",
+  "level": 1,
+  "levelName": "Level 1: Make the link",
+  "title": "Pet rescue",
+  "scenario": "Sunny Paws rescue centre keeps owners in one table and their pets in another.",
+  "A": {
+   "name": "tblOwner",
+   "cols": [
+    "OwnerID",
+    "FirstName",
+    "Surname",
+    "Town"
+   ],
+   "rows": [
+    [
+     1,
+     "Sarah",
+     "Price",
+     "Durham"
+    ],
+    [
+     2,
+     "Tom",
+     "Hall",
+     "York"
+    ],
+    [
+     3,
+     "Priya",
+     "Shah",
+     "Leeds"
+    ],
+    [
+     4,
+     "Leo",
+     "Byrne",
+     "Hull"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblPet",
+   "cols": [
+    "PetID",
+    "PetName",
+    "Species",
+    "OwnerID"
+   ],
+   "rows": [
+    [
+     101,
+     "Rex",
+     "Dog",
+     1
+    ],
+    [
+     102,
+     "Bella",
+     "Cat",
+     1
+    ],
+    [
+     103,
+     "Milo",
+     "Dog",
+     2
+    ],
+    [
+     104,
+     "Coco",
+     "Rabbit",
+     3
+    ],
+    [
+     105,
+     "Luna",
+     "Cat",
+     4
+    ]
+   ]
+  },
+  "key": "OwnerID",
+  "task": "Show the <b>surname</b> and <b>species</b> of every owner and their pet.",
+  "model": "SELECT Surname, Species FROM tblOwner, tblPet WHERE tblOwner.OwnerID = tblPet.OwnerID",
+  "order": false,
+  "skills": [
+   "join",
+   "fields"
+  ],
+  "hints": [
+   "Same join, different fields after SELECT.",
+   "Surname is in tblOwner and Species is in tblPet \u2013 the join brings them together."
+  ],
+  "revealAnswer": true,
+  "expectedColumns": [
+   "Surname",
+   "Species"
+  ],
+  "expectedRows": [
+   [
+    "Price",
+    "Cat"
+   ],
+   [
+    "Price",
+    "Dog"
+   ],
+   [
+    "Hall",
+    "Dog"
+   ],
+   [
+    "Shah",
+    "Rabbit"
+   ],
+   [
+    "Byrne",
+    "Cat"
+   ]
+  ]
+ },
+ {
+  "id": "q_music1",
+  "level": 1,
+  "levelName": "Level 1: Make the link",
+  "title": "Music charts",
+  "scenario": "ChartStar stores artists and the albums they have released.",
+  "A": {
+   "name": "tblArtist",
+   "cols": [
+    "ArtistID",
+    "ArtistName",
+    "Country"
+   ],
+   "rows": [
+    [
+     1,
+     "Adele",
+     "UK"
+    ],
+    [
+     2,
+     "Drake",
+     "Canada"
+    ],
+    [
+     3,
+     "Coldplay",
+     "UK"
+    ],
+    [
+     4,
+     "Beyonce",
+     "USA"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblAlbum",
+   "cols": [
+    "AlbumID",
+    "Title",
+    "Genre",
+    "ArtistID"
+   ],
+   "rows": [
+    [
+     1,
+     "25",
+     "Pop",
+     1
+    ],
+    [
+     2,
+     "Scorpion",
+     "HipHop",
+     2
+    ],
+    [
+     3,
+     "Parachutes",
+     "Rock",
+     3
+    ],
+    [
+     4,
+     "Lemonade",
+     "Pop",
+     4
+    ],
+    [
+     5,
+     "X&Y",
+     "Rock",
+     3
+    ]
+   ]
+  },
+  "key": "ArtistID",
+  "task": "Show the <b>artist name</b> and <b>album title</b> for every album.",
+  "model": "SELECT ArtistName, Title FROM tblArtist, tblAlbum WHERE tblArtist.ArtistID = tblAlbum.ArtistID",
+  "order": false,
+  "skills": [
+   "join",
+   "fields"
+  ],
+  "hints": [
+   "Both tables after FROM.",
+   "Join with tblArtist.ArtistID = tblAlbum.ArtistID"
+  ],
+  "revealAnswer": true,
+  "expectedColumns": [
+   "ArtistName",
+   "Title"
+  ],
+  "expectedRows": [
+   [
+    "Adele",
+    "25"
+   ],
+   [
+    "Drake",
+    "Scorpion"
+   ],
+   [
+    "Coldplay",
+    "Parachutes"
+   ],
+   [
+    "Coldplay",
+    "X&Y"
+   ],
+   [
+    "Beyonce",
+    "Lemonade"
+   ]
+  ]
+ },
+ {
+  "id": "q_music2",
+  "level": 1,
+  "levelName": "Level 1: Make the link",
+  "title": "Music charts",
+  "scenario": "ChartStar stores artists and the albums they have released.",
+  "A": {
+   "name": "tblArtist",
+   "cols": [
+    "ArtistID",
+    "ArtistName",
+    "Country"
+   ],
+   "rows": [
+    [
+     1,
+     "Adele",
+     "UK"
+    ],
+    [
+     2,
+     "Drake",
+     "Canada"
+    ],
+    [
+     3,
+     "Coldplay",
+     "UK"
+    ],
+    [
+     4,
+     "Beyonce",
+     "USA"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblAlbum",
+   "cols": [
+    "AlbumID",
+    "Title",
+    "Genre",
+    "ArtistID"
+   ],
+   "rows": [
+    [
+     1,
+     "25",
+     "Pop",
+     1
+    ],
+    [
+     2,
+     "Scorpion",
+     "HipHop",
+     2
+    ],
+    [
+     3,
+     "Parachutes",
+     "Rock",
+     3
+    ],
+    [
+     4,
+     "Lemonade",
+     "Pop",
+     4
+    ],
+    [
+     5,
+     "X&Y",
+     "Rock",
+     3
+    ]
+   ]
+  },
+  "key": "ArtistID",
+  "task": "Show the <b>album title</b> and the <b>artist\u2019s country</b> for every album.",
+  "model": "SELECT Title, Country FROM tblArtist, tblAlbum WHERE tblArtist.ArtistID = tblAlbum.ArtistID",
+  "order": false,
+  "skills": [
+   "join",
+   "fields"
+  ],
+  "hints": [
+   "Country is in tblArtist, Title is in tblAlbum.",
+   "Keep the join, change the fields after SELECT."
+  ],
+  "revealAnswer": true,
+  "expectedColumns": [
+   "Title",
+   "Country"
+  ],
+  "expectedRows": [
+   [
+    "25",
+    "UK"
+   ],
+   [
+    "Scorpion",
+    "Canada"
+   ],
+   [
+    "Parachutes",
+    "UK"
+   ],
+   [
+    "X&Y",
+    "UK"
+   ],
+   [
+    "Lemonade",
+    "USA"
+   ]
+  ]
+ },
+ {
+  "id": "q_school1",
+  "level": 1,
+  "levelName": "Level 1: Make the link",
+  "title": "Timetable",
+  "scenario": "Northgate School links teachers to the classes they teach.",
+  "A": {
+   "name": "tblTeacher",
+   "cols": [
+    "TeacherID",
+    "TeacherName",
+    "Room"
+   ],
+   "rows": [
+    [
+     1,
+     "Mr Khan",
+     "12"
+    ],
+    [
+     2,
+     "Ms Reid",
+     "07"
+    ],
+    [
+     3,
+     "Dr Lowe",
+     "15"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblClass",
+   "cols": [
+    "ClassID",
+    "Subject",
+    "TeacherID"
+   ],
+   "rows": [
+    [
+     1,
+     "Maths",
+     1
+    ],
+    [
+     2,
+     "History",
+     2
+    ],
+    [
+     3,
+     "Physics",
+     3
+    ],
+    [
+     4,
+     "Computing",
+     1
+    ]
+   ]
+  },
+  "key": "TeacherID",
+  "task": "Show the <b>teacher name</b> and <b>subject</b> for every class.",
+  "model": "SELECT TeacherName, Subject FROM tblTeacher, tblClass WHERE tblTeacher.TeacherID = tblClass.TeacherID",
+  "order": false,
+  "skills": [
+   "join",
+   "fields"
+  ],
+  "hints": [
+   "Both tables after FROM.",
+   "Join with tblTeacher.TeacherID = tblClass.TeacherID"
+  ],
+  "revealAnswer": true,
+  "expectedColumns": [
+   "TeacherName",
+   "Subject"
+  ],
+  "expectedRows": [
+   [
+    "Mr Khan",
+    "Computing"
+   ],
+   [
+    "Mr Khan",
+    "Maths"
+   ],
+   [
+    "Ms Reid",
+    "History"
+   ],
+   [
+    "Dr Lowe",
+    "Physics"
+   ]
+  ]
+ },
+ {
+  "id": "q_school2",
+  "level": 1,
+  "levelName": "Level 1: Make the link",
+  "title": "Timetable",
+  "scenario": "Northgate School links teachers to the classes they teach.",
+  "A": {
+   "name": "tblTeacher",
+   "cols": [
+    "TeacherID",
+    "TeacherName",
+    "Room"
+   ],
+   "rows": [
+    [
+     1,
+     "Mr Khan",
+     "12"
+    ],
+    [
+     2,
+     "Ms Reid",
+     "07"
+    ],
+    [
+     3,
+     "Dr Lowe",
+     "15"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblClass",
+   "cols": [
+    "ClassID",
+    "Subject",
+    "TeacherID"
+   ],
+   "rows": [
+    [
+     1,
+     "Maths",
+     1
+    ],
+    [
+     2,
+     "History",
+     2
+    ],
+    [
+     3,
+     "Physics",
+     3
+    ],
+    [
+     4,
+     "Computing",
+     1
+    ]
+   ]
+  },
+  "key": "TeacherID",
+  "task": "Show the <b>subject</b> and the <b>teacher\u2019s room</b> for every class.",
+  "model": "SELECT Subject, Room FROM tblTeacher, tblClass WHERE tblTeacher.TeacherID = tblClass.TeacherID",
+  "order": false,
+  "skills": [
+   "join",
+   "fields"
+  ],
+  "hints": [
+   "Room is in tblTeacher, Subject is in tblClass.",
+   "Same join, different fields."
+  ],
+  "revealAnswer": true,
+  "expectedColumns": [
+   "Subject",
+   "Room"
+  ],
+  "expectedRows": [
+   [
+    "Computing",
+    "12"
+   ],
+   [
+    "Maths",
+    "12"
+   ],
+   [
+    "History",
+    "07"
+   ],
+   [
+    "Physics",
+    "15"
+   ]
+  ]
+ },
+ {
+  "id": "q_library1",
+  "level": 2,
+  "levelName": "Level 2: Filter it",
+  "title": "Library",
+  "scenario": "The city library links authors to their books.",
+  "A": {
+   "name": "tblAuthor",
+   "cols": [
+    "AuthorID",
+    "AuthorName",
+    "Country"
+   ],
+   "rows": [
+    [
+     1,
+     "J Nesbo",
+     "Norway"
+    ],
+    [
+     2,
+     "M Haig",
+     "UK"
+    ],
+    [
+     3,
+     "N Gaiman",
+     "UK"
+    ],
+    [
+     4,
+     "S King",
+     "USA"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblBook",
+   "cols": [
+    "BookID",
+    "Title",
+    "Genre",
+    "AuthorID"
+   ],
+   "rows": [
+    [
+     1,
+     "The Snowman",
+     "Crime",
+     1
+    ],
+    [
+     2,
+     "The Midnight Library",
+     "Fantasy",
+     2
+    ],
+    [
+     3,
+     "Stardust",
+     "Fantasy",
+     3
+    ],
+    [
+     4,
+     "It",
+     "Horror",
+     4
+    ],
+    [
+     5,
+     "Coraline",
+     "Fantasy",
+     3
+    ]
+   ]
+  },
+  "key": "AuthorID",
+  "task": "Show the <b>author name</b> and <b>book title</b> of every <b>Fantasy</b> book.",
+  "model": "SELECT AuthorName, Title FROM tblAuthor, tblBook WHERE tblAuthor.AuthorID = tblBook.AuthorID AND Genre = \"Fantasy\"",
+  "order": false,
+  "skills": [
+   "join",
+   "filter",
+   "quotes"
+  ],
+  "hints": [
+   "Keep the join, then add AND for the condition.",
+   "Genre is text, so it needs speech marks: Genre = \"Fantasy\""
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "AuthorName",
+   "Title"
+  ],
+  "expectedRows": [
+   [
+    "M Haig",
+    "The Midnight Library"
+   ],
+   [
+    "N Gaiman",
+    "Stardust"
+   ],
+   [
+    "N Gaiman",
+    "Coraline"
+   ]
+  ]
+ },
+ {
+  "id": "q_library2",
+  "level": 2,
+  "levelName": "Level 2: Filter it",
+  "title": "Library",
+  "scenario": "The city library links authors to their books.",
+  "A": {
+   "name": "tblAuthor",
+   "cols": [
+    "AuthorID",
+    "AuthorName",
+    "Country"
+   ],
+   "rows": [
+    [
+     1,
+     "J Nesbo",
+     "Norway"
+    ],
+    [
+     2,
+     "M Haig",
+     "UK"
+    ],
+    [
+     3,
+     "N Gaiman",
+     "UK"
+    ],
+    [
+     4,
+     "S King",
+     "USA"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblBook",
+   "cols": [
+    "BookID",
+    "Title",
+    "Genre",
+    "AuthorID"
+   ],
+   "rows": [
+    [
+     1,
+     "The Snowman",
+     "Crime",
+     1
+    ],
+    [
+     2,
+     "The Midnight Library",
+     "Fantasy",
+     2
+    ],
+    [
+     3,
+     "Stardust",
+     "Fantasy",
+     3
+    ],
+    [
+     4,
+     "It",
+     "Horror",
+     4
+    ],
+    [
+     5,
+     "Coraline",
+     "Fantasy",
+     3
+    ]
+   ]
+  },
+  "key": "AuthorID",
+  "task": "Show the <b>author name</b> and <b>book title</b> of every <b>Crime</b> book.",
+  "model": "SELECT AuthorName, Title FROM tblAuthor, tblBook WHERE tblAuthor.AuthorID = tblBook.AuthorID AND Genre = \"Crime\"",
+  "order": false,
+  "skills": [
+   "join",
+   "filter",
+   "quotes"
+  ],
+  "hints": [
+   "Join first, then AND Genre = ...",
+   "Text values go in speech marks."
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "AuthorName",
+   "Title"
+  ],
+  "expectedRows": [
+   [
+    "J Nesbo",
+    "The Snowman"
+   ]
+  ]
+ },
+ {
+  "id": "q_football1",
+  "level": 2,
+  "levelName": "Level 2: Filter it",
+  "title": "Football",
+  "scenario": "The league links teams to their players.",
+  "A": {
+   "name": "tblTeam",
+   "cols": [
+    "TeamID",
+    "TeamName",
+    "City"
+   ],
+   "rows": [
+    [
+     1,
+     "Rangers",
+     "Durham"
+    ],
+    [
+     2,
+     "City",
+     "Leeds"
+    ],
+    [
+     3,
+     "United",
+     "Hull"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblPlayer",
+   "cols": [
+    "PlayerID",
+    "PlayerName",
+    "Position",
+    "TeamID"
+   ],
+   "rows": [
+    [
+     1,
+     "Adeyemi",
+     "Striker",
+     1
+    ],
+    [
+     2,
+     "Walsh",
+     "Goalkeeper",
+     1
+    ],
+    [
+     3,
+     "Osei",
+     "Goalkeeper",
+     2
+    ],
+    [
+     4,
+     "Finch",
+     "Defender",
+     3
+    ],
+    [
+     5,
+     "Grant",
+     "Striker",
+     3
+    ]
+   ]
+  },
+  "key": "TeamID",
+  "task": "Show the <b>player name</b> and <b>team name</b> of every <b>Goalkeeper</b>.",
+  "model": "SELECT PlayerName, TeamName FROM tblTeam, tblPlayer WHERE tblTeam.TeamID = tblPlayer.TeamID AND Position = \"Goalkeeper\"",
+  "order": false,
+  "skills": [
+   "join",
+   "filter",
+   "quotes"
+  ],
+  "hints": [
+   "Join the tables, then AND Position = ...",
+   "Position is text: Position = \"Goalkeeper\""
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "PlayerName",
+   "TeamName"
+  ],
+  "expectedRows": [
+   [
+    "Walsh",
+    "Rangers"
+   ],
+   [
+    "Osei",
+    "City"
+   ]
+  ]
+ },
+ {
+  "id": "q_football2",
+  "level": 2,
+  "levelName": "Level 2: Filter it",
+  "title": "Football",
+  "scenario": "The league links teams to their players.",
+  "A": {
+   "name": "tblTeam",
+   "cols": [
+    "TeamID",
+    "TeamName",
+    "City"
+   ],
+   "rows": [
+    [
+     1,
+     "Rangers",
+     "Durham"
+    ],
+    [
+     2,
+     "City",
+     "Leeds"
+    ],
+    [
+     3,
+     "United",
+     "Hull"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblPlayer",
+   "cols": [
+    "PlayerID",
+    "PlayerName",
+    "Position",
+    "TeamID"
+   ],
+   "rows": [
+    [
+     1,
+     "Adeyemi",
+     "Striker",
+     1
+    ],
+    [
+     2,
+     "Walsh",
+     "Goalkeeper",
+     1
+    ],
+    [
+     3,
+     "Osei",
+     "Goalkeeper",
+     2
+    ],
+    [
+     4,
+     "Finch",
+     "Defender",
+     3
+    ],
+    [
+     5,
+     "Grant",
+     "Striker",
+     3
+    ]
+   ]
+  },
+  "key": "TeamID",
+  "task": "Show the <b>player name</b> and <b>team name</b> of every <b>Striker</b>.",
+  "model": "SELECT PlayerName, TeamName FROM tblTeam, tblPlayer WHERE tblTeam.TeamID = tblPlayer.TeamID AND Position = \"Striker\"",
+  "order": false,
+  "skills": [
+   "join",
+   "filter",
+   "quotes"
+  ],
+  "hints": [
+   "Same join, change the value you filter on.",
+   "Remember the speech marks around the text."
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "PlayerName",
+   "TeamName"
+  ],
+  "expectedRows": [
+   [
+    "Adeyemi",
+    "Rangers"
+   ],
+   [
+    "Grant",
+    "United"
+   ]
+  ]
+ },
+ {
+  "id": "q_cinema1",
+  "level": 2,
+  "levelName": "Level 2: Filter it",
+  "title": "Cinema",
+  "scenario": "StreamBox links directors to their films.",
+  "A": {
+   "name": "tblDirector",
+   "cols": [
+    "DirectorID",
+    "DirectorName",
+    "Country"
+   ],
+   "rows": [
+    [
+     1,
+     "Peele",
+     "USA"
+    ],
+    [
+     2,
+     "Nolan",
+     "UK"
+    ],
+    [
+     3,
+     "Gerwig",
+     "USA"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblFilm",
+   "cols": [
+    "FilmID",
+    "Title",
+    "Year",
+    "DirectorID"
+   ],
+   "rows": [
+    [
+     1,
+     "Get Out",
+     2017,
+     1
+    ],
+    [
+     2,
+     "Nope",
+     2022,
+     1
+    ],
+    [
+     3,
+     "Dunkirk",
+     2017,
+     2
+    ],
+    [
+     4,
+     "Oppenheimer",
+     2023,
+     2
+    ],
+    [
+     5,
+     "Barbie",
+     2023,
+     3
+    ],
+    [
+     6,
+     "Lady Bird",
+     2017,
+     3
+    ]
+   ]
+  },
+  "key": "DirectorID",
+  "task": "Show the <b>director name</b> and <b>film title</b> of every film released <b>after 2020</b>.",
+  "model": "SELECT DirectorName, Title FROM tblDirector, tblFilm WHERE tblDirector.DirectorID = tblFilm.DirectorID AND Year > 2020",
+  "order": false,
+  "skills": [
+   "join",
+   "filter",
+   "relop"
+  ],
+  "hints": [
+   "Year is a number, so NO speech marks.",
+   "'after' is the > operator."
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "DirectorName",
+   "Title"
+  ],
+  "expectedRows": [
+   [
+    "Peele",
+    "Nope"
+   ],
+   [
+    "Nolan",
+    "Oppenheimer"
+   ],
+   [
+    "Gerwig",
+    "Barbie"
+   ]
+  ]
+ },
+ {
+  "id": "q_cinema2",
+  "level": 2,
+  "levelName": "Level 2: Filter it",
+  "title": "Cinema",
+  "scenario": "StreamBox links directors to their films.",
+  "A": {
+   "name": "tblDirector",
+   "cols": [
+    "DirectorID",
+    "DirectorName",
+    "Country"
+   ],
+   "rows": [
+    [
+     1,
+     "Peele",
+     "USA"
+    ],
+    [
+     2,
+     "Nolan",
+     "UK"
+    ],
+    [
+     3,
+     "Gerwig",
+     "USA"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblFilm",
+   "cols": [
+    "FilmID",
+    "Title",
+    "Year",
+    "DirectorID"
+   ],
+   "rows": [
+    [
+     1,
+     "Get Out",
+     2017,
+     1
+    ],
+    [
+     2,
+     "Nope",
+     2022,
+     1
+    ],
+    [
+     3,
+     "Dunkirk",
+     2017,
+     2
+    ],
+    [
+     4,
+     "Oppenheimer",
+     2023,
+     2
+    ],
+    [
+     5,
+     "Barbie",
+     2023,
+     3
+    ],
+    [
+     6,
+     "Lady Bird",
+     2017,
+     3
+    ]
+   ]
+  },
+  "key": "DirectorID",
+  "task": "Show the <b>director name</b> and <b>film title</b> of every film released <b>before 2018</b>.",
+  "model": "SELECT DirectorName, Title FROM tblDirector, tblFilm WHERE tblDirector.DirectorID = tblFilm.DirectorID AND Year < 2018",
+  "order": false,
+  "skills": [
+   "join",
+   "filter",
+   "relop"
+  ],
+  "hints": [
+   "'before' is the < operator.",
+   "Year is a number \u2013 do not put it in speech marks."
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "DirectorName",
+   "Title"
+  ],
+  "expectedRows": [
+   [
+    "Peele",
+    "Get Out"
+   ],
+   [
+    "Nolan",
+    "Dunkirk"
+   ],
+   [
+    "Gerwig",
+    "Lady Bird"
+   ]
+  ]
+ },
+ {
+  "id": "q_food1",
+  "level": 2,
+  "levelName": "Level 2: Filter it",
+  "title": "Street food",
+  "scenario": "The food market links chefs to the dishes they sell.",
+  "A": {
+   "name": "tblChef",
+   "cols": [
+    "ChefID",
+    "ChefName",
+    "Country"
+   ],
+   "rows": [
+    [
+     1,
+     "Mina",
+     "Egypt"
+    ],
+    [
+     2,
+     "Rao",
+     "India"
+    ],
+    [
+     3,
+     "Chen",
+     "China"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblDish",
+   "cols": [
+    "DishID",
+    "DishName",
+    "Price",
+    "ChefID"
+   ],
+   "rows": [
+    [
+     1,
+     "Koshari",
+     6,
+     1
+    ],
+    [
+     2,
+     "Falafel",
+     5,
+     1
+    ],
+    [
+     3,
+     "Dosa",
+     7,
+     2
+    ],
+    [
+     4,
+     "Biryani",
+     9,
+     2
+    ],
+    [
+     5,
+     "Bao",
+     4,
+     3
+    ],
+    [
+     6,
+     "Noodles",
+     8,
+     3
+    ]
+   ]
+  },
+  "key": "ChefID",
+  "task": "Show the <b>chef name</b> and <b>dish name</b> of every dish costing <b>less than \u00a37</b>.",
+  "model": "SELECT ChefName, DishName FROM tblChef, tblDish WHERE tblChef.ChefID = tblDish.ChefID AND Price < 7",
+  "order": false,
+  "skills": [
+   "join",
+   "filter",
+   "relop"
+  ],
+  "hints": [
+   "Price is a number \u2013 no speech marks.",
+   "'less than' is the < operator."
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "ChefName",
+   "DishName"
+  ],
+  "expectedRows": [
+   [
+    "Mina",
+    "Koshari"
+   ],
+   [
+    "Mina",
+    "Falafel"
+   ],
+   [
+    "Chen",
+    "Bao"
+   ]
+  ]
+ },
+ {
+  "id": "q_food2",
+  "level": 2,
+  "levelName": "Level 2: Filter it",
+  "title": "Street food",
+  "scenario": "The food market links chefs to the dishes they sell.",
+  "A": {
+   "name": "tblChef",
+   "cols": [
+    "ChefID",
+    "ChefName",
+    "Country"
+   ],
+   "rows": [
+    [
+     1,
+     "Mina",
+     "Egypt"
+    ],
+    [
+     2,
+     "Rao",
+     "India"
+    ],
+    [
+     3,
+     "Chen",
+     "China"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblDish",
+   "cols": [
+    "DishID",
+    "DishName",
+    "Price",
+    "ChefID"
+   ],
+   "rows": [
+    [
+     1,
+     "Koshari",
+     6,
+     1
+    ],
+    [
+     2,
+     "Falafel",
+     5,
+     1
+    ],
+    [
+     3,
+     "Dosa",
+     7,
+     2
+    ],
+    [
+     4,
+     "Biryani",
+     9,
+     2
+    ],
+    [
+     5,
+     "Bao",
+     4,
+     3
+    ],
+    [
+     6,
+     "Noodles",
+     8,
+     3
+    ]
+   ]
+  },
+  "key": "ChefID",
+  "task": "Show the <b>chef name</b> and <b>dish name</b> of every dish costing <b>more than \u00a37</b>.",
+  "model": "SELECT ChefName, DishName FROM tblChef, tblDish WHERE tblChef.ChefID = tblDish.ChefID AND Price > 7",
+  "order": false,
+  "skills": [
+   "join",
+   "filter",
+   "relop"
+  ],
+  "hints": [
+   "'more than' is the > operator.",
+   "Keep the join, then AND Price > ..."
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "ChefName",
+   "DishName"
+  ],
+  "expectedRows": [
+   [
+    "Rao",
+    "Biryani"
+   ],
+   [
+    "Chen",
+    "Noodles"
+   ]
+  ]
+ },
+ {
+  "id": "q_safari1",
+  "level": 3,
+  "levelName": "Level 3: Two conditions",
+  "title": "Safari park",
+  "scenario": "Wildwood links keepers to the animals they look after.",
+  "A": {
+   "name": "tblKeeper",
+   "cols": [
+    "KeeperID",
+    "KeeperName",
+    "Section"
+   ],
+   "rows": [
+    [
+     1,
+     "Dawson",
+     "Big Cats"
+    ],
+    [
+     2,
+     "Ives",
+     "Reptiles"
+    ],
+    [
+     3,
+     "Roy",
+     "Primates"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblAnimal",
+   "cols": [
+    "AnimalID",
+    "AnimalName",
+    "Species",
+    "Age",
+    "KeeperID"
+   ],
+   "rows": [
+    [
+     1,
+     "Simba",
+     "Lion",
+     6,
+     1
+    ],
+    [
+     2,
+     "Nala",
+     "Lion",
+     5,
+     1
+    ],
+    [
+     3,
+     "Zara",
+     "Tiger",
+     7,
+     1
+    ],
+    [
+     4,
+     "Rex",
+     "Lizard",
+     2,
+     2
+    ],
+    [
+     5,
+     "Kiki",
+     "Monkey",
+     5,
+     3
+    ]
+   ]
+  },
+  "key": "KeeperID",
+  "task": "Show the <b>keeper name</b> and <b>animal name</b> of every animal that is a <b>Lion</b> and <b>older than 4</b>.",
+  "model": "SELECT KeeperName, AnimalName FROM tblKeeper, tblAnimal WHERE tblKeeper.KeeperID = tblAnimal.KeeperID AND Species = \"Lion\" AND Age > 4",
+  "order": false,
+  "skills": [
+   "join",
+   "boolean",
+   "filter"
+  ],
+  "hints": [
+   "Two conditions joined with AND.",
+   "Species is text (quotes); Age is a number (no quotes)."
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "KeeperName",
+   "AnimalName"
+  ],
+  "expectedRows": [
+   [
+    "Dawson",
+    "Simba"
+   ],
+   [
+    "Dawson",
+    "Nala"
+   ]
+  ]
+ },
+ {
+  "id": "q_safari2",
+  "level": 3,
+  "levelName": "Level 3: Two conditions",
+  "title": "Safari park",
+  "scenario": "Wildwood links keepers to the animals they look after.",
+  "A": {
+   "name": "tblKeeper",
+   "cols": [
+    "KeeperID",
+    "KeeperName",
+    "Section"
+   ],
+   "rows": [
+    [
+     1,
+     "Dawson",
+     "Big Cats"
+    ],
+    [
+     2,
+     "Ives",
+     "Reptiles"
+    ],
+    [
+     3,
+     "Roy",
+     "Primates"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblAnimal",
+   "cols": [
+    "AnimalID",
+    "AnimalName",
+    "Species",
+    "Age",
+    "KeeperID"
+   ],
+   "rows": [
+    [
+     1,
+     "Simba",
+     "Lion",
+     6,
+     1
+    ],
+    [
+     2,
+     "Nala",
+     "Lion",
+     5,
+     1
+    ],
+    [
+     3,
+     "Zara",
+     "Tiger",
+     7,
+     1
+    ],
+    [
+     4,
+     "Rex",
+     "Lizard",
+     2,
+     2
+    ],
+    [
+     5,
+     "Kiki",
+     "Monkey",
+     5,
+     3
+    ]
+   ]
+  },
+  "key": "KeeperID",
+  "task": "Show the <b>keeper name</b> and <b>animal name</b> of every animal that is a <b>Lion</b> or a <b>Tiger</b>.",
+  "model": "SELECT KeeperName, AnimalName FROM tblKeeper, tblAnimal WHERE tblKeeper.KeeperID = tblAnimal.KeeperID AND (Species = \"Lion\" OR Species = \"Tiger\")",
+  "order": false,
+  "skills": [
+   "join",
+   "boolean",
+   "quotes"
+  ],
+  "hints": [
+   "Use OR for 'this or that'.",
+   "Put the OR part in brackets so it works with the join."
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "KeeperName",
+   "AnimalName"
+  ],
+  "expectedRows": [
+   [
+    "Dawson",
+    "Simba"
+   ],
+   [
+    "Dawson",
+    "Nala"
+   ],
+   [
+    "Dawson",
+    "Zara"
+   ]
+  ]
+ },
+ {
+  "id": "q_toys1",
+  "level": 3,
+  "levelName": "Level 3: Two conditions",
+  "title": "Toy shop",
+  "scenario": "BrightToys links suppliers to the products they provide.",
+  "A": {
+   "name": "tblSupplier",
+   "cols": [
+    "SupplierID",
+    "SupplierName",
+    "City"
+   ],
+   "rows": [
+    [
+     1,
+     "FunCo",
+     "Leeds"
+    ],
+    [
+     2,
+     "PlayLtd",
+     "Hull"
+    ],
+    [
+     3,
+     "Jolly",
+     "York"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblProduct",
+   "cols": [
+    "ProductID",
+    "ProductName",
+    "Category",
+    "SupplierID"
+   ],
+   "rows": [
+    [
+     1,
+     "Robot",
+     "Toys",
+     1
+    ],
+    [
+     2,
+     "Chess",
+     "Games",
+     1
+    ],
+    [
+     3,
+     "Puzzle",
+     "Games",
+     2
+    ],
+    [
+     4,
+     "Teddy",
+     "Toys",
+     2
+    ],
+    [
+     5,
+     "Crayons",
+     "Art",
+     3
+    ]
+   ]
+  },
+  "key": "SupplierID",
+  "task": "Show the <b>product name</b> and <b>supplier name</b> of every product in the <b>Toys</b> or <b>Games</b> category.",
+  "model": "SELECT ProductName, SupplierName FROM tblSupplier, tblProduct WHERE tblSupplier.SupplierID = tblProduct.SupplierID AND (Category = \"Toys\" OR Category = \"Games\")",
+  "order": false,
+  "skills": [
+   "join",
+   "boolean",
+   "quotes"
+  ],
+  "hints": [
+   "Use OR for two possible categories.",
+   "Bracket the OR part: AND (Category = \"Toys\" OR Category = \"Games\")"
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "ProductName",
+   "SupplierName"
+  ],
+  "expectedRows": [
+   [
+    "Robot",
+    "FunCo"
+   ],
+   [
+    "Chess",
+    "FunCo"
+   ],
+   [
+    "Puzzle",
+    "PlayLtd"
+   ],
+   [
+    "Teddy",
+    "PlayLtd"
+   ]
+  ]
+ },
+ {
+  "id": "q_toys2",
+  "level": 3,
+  "levelName": "Level 3: Two conditions",
+  "title": "Toy shop",
+  "scenario": "BrightToys links suppliers to the products they provide.",
+  "A": {
+   "name": "tblSupplier",
+   "cols": [
+    "SupplierID",
+    "SupplierName",
+    "City"
+   ],
+   "rows": [
+    [
+     1,
+     "FunCo",
+     "Leeds"
+    ],
+    [
+     2,
+     "PlayLtd",
+     "Hull"
+    ],
+    [
+     3,
+     "Jolly",
+     "York"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblProduct",
+   "cols": [
+    "ProductID",
+    "ProductName",
+    "Category",
+    "SupplierID"
+   ],
+   "rows": [
+    [
+     1,
+     "Robot",
+     "Toys",
+     1
+    ],
+    [
+     2,
+     "Chess",
+     "Games",
+     1
+    ],
+    [
+     3,
+     "Puzzle",
+     "Games",
+     2
+    ],
+    [
+     4,
+     "Teddy",
+     "Toys",
+     2
+    ],
+    [
+     5,
+     "Crayons",
+     "Art",
+     3
+    ]
+   ]
+  },
+  "key": "SupplierID",
+  "task": "Show the <b>product name</b> and <b>supplier name</b> of every product that is <b>not</b> in the <b>Games</b> category.",
+  "model": "SELECT ProductName, SupplierName FROM tblSupplier, tblProduct WHERE tblSupplier.SupplierID = tblProduct.SupplierID AND Category <> \"Games\"",
+  "order": false,
+  "skills": [
+   "join",
+   "boolean",
+   "relop"
+  ],
+  "hints": [
+   "'not equal to' is the <> operator.",
+   "Category <> \"Games\" keeps everything except Games."
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "ProductName",
+   "SupplierName"
+  ],
+  "expectedRows": [
+   [
+    "Robot",
+    "FunCo"
+   ],
+   [
+    "Teddy",
+    "PlayLtd"
+   ],
+   [
+    "Crayons",
+    "Jolly"
+   ]
+  ]
+ },
+ {
+  "id": "q_hospital1",
+  "level": 3,
+  "levelName": "Level 3: Two conditions",
+  "title": "Hospital",
+  "scenario": "Riverside links doctors to their patients.",
+  "A": {
+   "name": "tblDoctor",
+   "cols": [
+    "DoctorID",
+    "DoctorName",
+    "Ward"
+   ],
+   "rows": [
+    [
+     1,
+     "Dr Ali",
+     "A"
+    ],
+    [
+     2,
+     "Dr Boyd",
+     "B"
+    ],
+    [
+     3,
+     "Dr Cole",
+     "C"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblPatient",
+   "cols": [
+    "PatientID",
+    "PatientName",
+    "Age",
+    "DoctorID"
+   ],
+   "rows": [
+    [
+     1,
+     "Mason",
+     34,
+     1
+    ],
+    [
+     2,
+     "Eve",
+     12,
+     1
+    ],
+    [
+     3,
+     "Rhys",
+     40,
+     2
+    ],
+    [
+     4,
+     "Tara",
+     67,
+     2
+    ],
+    [
+     5,
+     "Noor",
+     25,
+     3
+    ],
+    [
+     6,
+     "Ada",
+     16,
+     3
+    ]
+   ]
+  },
+  "key": "DoctorID",
+  "task": "Show the <b>doctor name</b> and <b>patient name</b> of every patient aged <b>between 18 and 40</b> (inclusive).",
+  "model": "SELECT DoctorName, PatientName FROM tblDoctor, tblPatient WHERE tblDoctor.DoctorID = tblPatient.DoctorID AND Age >= 18 AND Age <= 40",
+  "order": false,
+  "skills": [
+   "join",
+   "boolean",
+   "relop"
+  ],
+  "hints": [
+   "'Between' needs two conditions with AND.",
+   "Use >= 18 and <= 40 (Age is a number)."
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "DoctorName",
+   "PatientName"
+  ],
+  "expectedRows": [
+   [
+    "Dr Ali",
+    "Mason"
+   ],
+   [
+    "Dr Boyd",
+    "Rhys"
+   ],
+   [
+    "Dr Cole",
+    "Noor"
+   ]
+  ]
+ },
+ {
+  "id": "q_hospital2",
+  "level": 3,
+  "levelName": "Level 3: Two conditions",
+  "title": "Hospital",
+  "scenario": "Riverside links doctors to their patients.",
+  "A": {
+   "name": "tblDoctor",
+   "cols": [
+    "DoctorID",
+    "DoctorName",
+    "Ward"
+   ],
+   "rows": [
+    [
+     1,
+     "Dr Ali",
+     "A"
+    ],
+    [
+     2,
+     "Dr Boyd",
+     "B"
+    ],
+    [
+     3,
+     "Dr Cole",
+     "C"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblPatient",
+   "cols": [
+    "PatientID",
+    "PatientName",
+    "Age",
+    "DoctorID"
+   ],
+   "rows": [
+    [
+     1,
+     "Mason",
+     34,
+     1
+    ],
+    [
+     2,
+     "Eve",
+     12,
+     1
+    ],
+    [
+     3,
+     "Rhys",
+     40,
+     2
+    ],
+    [
+     4,
+     "Tara",
+     67,
+     2
+    ],
+    [
+     5,
+     "Noor",
+     25,
+     3
+    ],
+    [
+     6,
+     "Ada",
+     16,
+     3
+    ]
+   ]
+  },
+  "key": "DoctorID",
+  "task": "Show the <b>doctor name</b> and <b>patient name</b> of every patient <b>younger than 18</b> or <b>older than 60</b>.",
+  "model": "SELECT DoctorName, PatientName FROM tblDoctor, tblPatient WHERE tblDoctor.DoctorID = tblPatient.DoctorID AND (Age < 18 OR Age > 60)",
+  "order": false,
+  "skills": [
+   "join",
+   "boolean",
+   "relop"
+  ],
+  "hints": [
+   "Two age bands \u2013 use OR, in brackets.",
+   "< 18 for younger, > 60 for older."
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "DoctorName",
+   "PatientName"
+  ],
+  "expectedRows": [
+   [
+    "Dr Ali",
+    "Eve"
+   ],
+   [
+    "Dr Boyd",
+    "Tara"
+   ],
+   [
+    "Dr Cole",
+    "Ada"
+   ]
+  ]
+ },
+ {
+  "id": "q_games1",
+  "level": 3,
+  "levelName": "Level 3: Two conditions",
+  "title": "Game studios",
+  "scenario": "PixelPlay links studios to the games they have made.",
+  "A": {
+   "name": "tblStudio",
+   "cols": [
+    "StudioID",
+    "StudioName",
+    "Country"
+   ],
+   "rows": [
+    [
+     1,
+     "Nova",
+     "UK"
+    ],
+    [
+     2,
+     "Volt",
+     "Japan"
+    ],
+    [
+     3,
+     "Pine",
+     "USA"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblGame",
+   "cols": [
+    "GameID",
+    "GameTitle",
+    "Genre",
+    "StudioID"
+   ],
+   "rows": [
+    [
+     1,
+     "Skyfall",
+     "Action",
+     1
+    ],
+    [
+     2,
+     "Harvest",
+     "Sim",
+     1
+    ],
+    [
+     3,
+     "Dungeon",
+     "Adventure",
+     2
+    ],
+    [
+     4,
+     "Blast",
+     "Action",
+     2
+    ],
+    [
+     5,
+     "Calm",
+     "Puzzle",
+     3
+    ]
+   ]
+  },
+  "key": "StudioID",
+  "task": "Show the <b>studio name</b> and <b>game title</b> of every game that is <b>Action</b> or <b>Adventure</b>.",
+  "model": "SELECT StudioName, GameTitle FROM tblStudio, tblGame WHERE tblStudio.StudioID = tblGame.StudioID AND (Genre = \"Action\" OR Genre = \"Adventure\")",
+  "order": false,
+  "skills": [
+   "join",
+   "boolean",
+   "quotes"
+  ],
+  "hints": [
+   "OR for two possible genres.",
+   "Bracket the OR part."
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "StudioName",
+   "GameTitle"
+  ],
+  "expectedRows": [
+   [
+    "Nova",
+    "Skyfall"
+   ],
+   [
+    "Volt",
+    "Dungeon"
+   ],
+   [
+    "Volt",
+    "Blast"
+   ]
+  ]
+ },
+ {
+  "id": "q_games2",
+  "level": 3,
+  "levelName": "Level 3: Two conditions",
+  "title": "Game studios",
+  "scenario": "PixelPlay links studios to the games they have made.",
+  "A": {
+   "name": "tblStudio",
+   "cols": [
+    "StudioID",
+    "StudioName",
+    "Country"
+   ],
+   "rows": [
+    [
+     1,
+     "Nova",
+     "UK"
+    ],
+    [
+     2,
+     "Volt",
+     "Japan"
+    ],
+    [
+     3,
+     "Pine",
+     "USA"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblGame",
+   "cols": [
+    "GameID",
+    "GameTitle",
+    "Genre",
+    "StudioID"
+   ],
+   "rows": [
+    [
+     1,
+     "Skyfall",
+     "Action",
+     1
+    ],
+    [
+     2,
+     "Harvest",
+     "Sim",
+     1
+    ],
+    [
+     3,
+     "Dungeon",
+     "Adventure",
+     2
+    ],
+    [
+     4,
+     "Blast",
+     "Action",
+     2
+    ],
+    [
+     5,
+     "Calm",
+     "Puzzle",
+     3
+    ]
+   ]
+  },
+  "key": "StudioID",
+  "task": "Show the <b>studio name</b> and <b>game title</b> of every game that is <b>Action</b> or <b>Puzzle</b>.",
+  "model": "SELECT StudioName, GameTitle FROM tblStudio, tblGame WHERE tblStudio.StudioID = tblGame.StudioID AND (Genre = \"Action\" OR Genre = \"Puzzle\")",
+  "order": false,
+  "skills": [
+   "join",
+   "boolean",
+   "quotes"
+  ],
+  "hints": [
+   "Same idea, different two genres.",
+   "AND (Genre = \"Action\" OR Genre = \"Puzzle\")"
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "StudioName",
+   "GameTitle"
+  ],
+  "expectedRows": [
+   [
+    "Nova",
+    "Skyfall"
+   ],
+   [
+    "Volt",
+    "Blast"
+   ],
+   [
+    "Pine",
+    "Calm"
+   ]
+  ]
+ },
+ {
+  "id": "q_athletics1",
+  "level": 4,
+  "levelName": "Level 4: Put it in order",
+  "title": "Athletics club",
+  "scenario": "Fastline links coaches to their athletes.",
+  "A": {
+   "name": "tblCoach",
+   "cols": [
+    "CoachID",
+    "CoachName",
+    "Club"
+   ],
+   "rows": [
+    [
+     1,
+     "Burns",
+     "North"
+    ],
+    [
+     2,
+     "Idris",
+     "East"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblAthlete",
+   "cols": [
+    "AthleteID",
+    "AthleteName",
+    "Event",
+    "CoachID"
+   ],
+   "rows": [
+    [
+     1,
+     "Omar",
+     "200m",
+     1
+    ],
+    [
+     2,
+     "Beth",
+     "Long Jump",
+     1
+    ],
+    [
+     3,
+     "Cole",
+     "Javelin",
+     2
+    ],
+    [
+     4,
+     "Aria",
+     "100m",
+     2
+    ]
+   ]
+  },
+  "key": "CoachID",
+  "task": "Show the <b>athlete name</b> and <b>coach name</b> of every athlete, <b>sorted A\u2013Z by athlete name</b>.",
+  "model": "SELECT AthleteName, CoachName FROM tblCoach, tblAthlete WHERE tblCoach.CoachID = tblAthlete.CoachID ORDER BY AthleteName ASC",
+  "order": true,
+  "skills": [
+   "join",
+   "sort"
+  ],
+  "hints": [
+   "Add ORDER BY after the join.",
+   "A\u2013Z is ASC."
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "AthleteName",
+   "CoachName"
+  ],
+  "expectedRows": [
+   [
+    "Aria",
+    "Idris"
+   ],
+   [
+    "Beth",
+    "Burns"
+   ],
+   [
+    "Cole",
+    "Idris"
+   ],
+   [
+    "Omar",
+    "Burns"
+   ]
+  ]
+ },
+ {
+  "id": "q_athletics2",
+  "level": 4,
+  "levelName": "Level 4: Put it in order",
+  "title": "Athletics club",
+  "scenario": "Fastline links coaches to their athletes.",
+  "A": {
+   "name": "tblCoach",
+   "cols": [
+    "CoachID",
+    "CoachName",
+    "Club"
+   ],
+   "rows": [
+    [
+     1,
+     "Burns",
+     "North"
+    ],
+    [
+     2,
+     "Idris",
+     "East"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblAthlete",
+   "cols": [
+    "AthleteID",
+    "AthleteName",
+    "Event",
+    "CoachID"
+   ],
+   "rows": [
+    [
+     1,
+     "Omar",
+     "200m",
+     1
+    ],
+    [
+     2,
+     "Beth",
+     "Long Jump",
+     1
+    ],
+    [
+     3,
+     "Cole",
+     "Javelin",
+     2
+    ],
+    [
+     4,
+     "Aria",
+     "100m",
+     2
+    ]
+   ]
+  },
+  "key": "CoachID",
+  "task": "Show the <b>athlete name</b> and <b>coach name</b> of every athlete, <b>sorted Z\u2013A by athlete name</b>.",
+  "model": "SELECT AthleteName, CoachName FROM tblCoach, tblAthlete WHERE tblCoach.CoachID = tblAthlete.CoachID ORDER BY AthleteName DESC",
+  "order": true,
+  "skills": [
+   "join",
+   "sort"
+  ],
+  "hints": [
+   "Z\u2013A is DESC.",
+   "Sort on AthleteName."
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "AthleteName",
+   "CoachName"
+  ],
+  "expectedRows": [
+   [
+    "Omar",
+    "Burns"
+   ],
+   [
+    "Cole",
+    "Idris"
+   ],
+   [
+    "Beth",
+    "Burns"
+   ],
+   [
+    "Aria",
+    "Idris"
+   ]
+  ]
+ },
+ {
+  "id": "q_cars1",
+  "level": 4,
+  "levelName": "Level 4: Put it in order",
+  "title": "Car showroom",
+  "scenario": "AutoHub links dealers to the cars on their forecourt.",
+  "A": {
+   "name": "tblDealer",
+   "cols": [
+    "DealerID",
+    "DealerName",
+    "City"
+   ],
+   "rows": [
+    [
+     1,
+     "Prime",
+     "Leeds"
+    ],
+    [
+     2,
+     "Vale",
+     "York"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblCar",
+   "cols": [
+    "CarID",
+    "Model",
+    "Price",
+    "DealerID"
+   ],
+   "rows": [
+    [
+     1,
+     "Fiesta",
+     7000,
+     1
+    ],
+    [
+     2,
+     "Golf",
+     11000,
+     1
+    ],
+    [
+     3,
+     "Corsa",
+     9000,
+     2
+    ],
+    [
+     4,
+     "Leaf",
+     14000,
+     2
+    ]
+   ]
+  },
+  "key": "DealerID",
+  "task": "Show the <b>model</b> and <b>dealer name</b> of every car, <b>most expensive first</b>.",
+  "model": "SELECT Model, DealerName FROM tblDealer, tblCar WHERE tblDealer.DealerID = tblCar.DealerID ORDER BY Price DESC",
+  "order": true,
+  "skills": [
+   "join",
+   "sort"
+  ],
+  "hints": [
+   "Sort with ORDER BY Price.",
+   "'Most expensive first' is DESC."
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "Model",
+   "DealerName"
+  ],
+  "expectedRows": [
+   [
+    "Leaf",
+    "Vale"
+   ],
+   [
+    "Golf",
+    "Prime"
+   ],
+   [
+    "Corsa",
+    "Vale"
+   ],
+   [
+    "Fiesta",
+    "Prime"
+   ]
+  ]
+ },
+ {
+  "id": "q_cars2",
+  "level": 4,
+  "levelName": "Level 4: Put it in order",
+  "title": "Car showroom",
+  "scenario": "AutoHub links dealers to the cars on their forecourt.",
+  "A": {
+   "name": "tblDealer",
+   "cols": [
+    "DealerID",
+    "DealerName",
+    "City"
+   ],
+   "rows": [
+    [
+     1,
+     "Prime",
+     "Leeds"
+    ],
+    [
+     2,
+     "Vale",
+     "York"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblCar",
+   "cols": [
+    "CarID",
+    "Model",
+    "Price",
+    "DealerID"
+   ],
+   "rows": [
+    [
+     1,
+     "Fiesta",
+     7000,
+     1
+    ],
+    [
+     2,
+     "Golf",
+     11000,
+     1
+    ],
+    [
+     3,
+     "Corsa",
+     9000,
+     2
+    ],
+    [
+     4,
+     "Leaf",
+     14000,
+     2
+    ]
+   ]
+  },
+  "key": "DealerID",
+  "task": "Show the <b>dealer name</b> and <b>model</b> of every car, <b>sorted A\u2013Z by model</b>.",
+  "model": "SELECT DealerName, Model FROM tblDealer, tblCar WHERE tblDealer.DealerID = tblCar.DealerID ORDER BY Model ASC",
+  "order": true,
+  "skills": [
+   "join",
+   "sort"
+  ],
+  "hints": [
+   "Sort on Model this time.",
+   "A\u2013Z is ASC."
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "DealerName",
+   "Model"
+  ],
+  "expectedRows": [
+   [
+    "Vale",
+    "Corsa"
+   ],
+   [
+    "Prime",
+    "Fiesta"
+   ],
+   [
+    "Prime",
+    "Golf"
+   ],
+   [
+    "Vale",
+    "Leaf"
+   ]
+  ]
+ },
+ {
+  "id": "q_space1",
+  "level": 4,
+  "levelName": "Level 4: Put it in order",
+  "title": "Solar system",
+  "scenario": "AstroBase links planets to their moons.",
+  "A": {
+   "name": "tblPlanet",
+   "cols": [
+    "PlanetID",
+    "PlanetName",
+    "Type"
+   ],
+   "rows": [
+    [
+     1,
+     "Mars",
+     "Rocky"
+    ],
+    [
+     2,
+     "Jupiter",
+     "Gas"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblMoon",
+   "cols": [
+    "MoonID",
+    "MoonName",
+    "Radius",
+    "PlanetID"
+   ],
+   "rows": [
+    [
+     1,
+     "Phobos",
+     11,
+     1
+    ],
+    [
+     2,
+     "Deimos",
+     6,
+     1
+    ],
+    [
+     3,
+     "Europa",
+     1560,
+     2
+    ],
+    [
+     4,
+     "Io",
+     1821,
+     2
+    ],
+    [
+     5,
+     "Callisto",
+     2410,
+     2
+    ]
+   ]
+  },
+  "key": "PlanetID",
+  "task": "Show the <b>moon name</b> and <b>planet name</b> of every moon, <b>sorted A\u2013Z by moon name</b>.",
+  "model": "SELECT MoonName, PlanetName FROM tblPlanet, tblMoon WHERE tblPlanet.PlanetID = tblMoon.PlanetID ORDER BY MoonName ASC",
+  "order": true,
+  "skills": [
+   "join",
+   "sort"
+  ],
+  "hints": [
+   "Join first, then ORDER BY MoonName.",
+   "A\u2013Z is ASC."
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "MoonName",
+   "PlanetName"
+  ],
+  "expectedRows": [
+   [
+    "Callisto",
+    "Jupiter"
+   ],
+   [
+    "Deimos",
+    "Mars"
+   ],
+   [
+    "Europa",
+    "Jupiter"
+   ],
+   [
+    "Io",
+    "Jupiter"
+   ],
+   [
+    "Phobos",
+    "Mars"
+   ]
+  ]
+ },
+ {
+  "id": "q_space2",
+  "level": 4,
+  "levelName": "Level 4: Put it in order",
+  "title": "Solar system",
+  "scenario": "AstroBase links planets to their moons.",
+  "A": {
+   "name": "tblPlanet",
+   "cols": [
+    "PlanetID",
+    "PlanetName",
+    "Type"
+   ],
+   "rows": [
+    [
+     1,
+     "Mars",
+     "Rocky"
+    ],
+    [
+     2,
+     "Jupiter",
+     "Gas"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblMoon",
+   "cols": [
+    "MoonID",
+    "MoonName",
+    "Radius",
+    "PlanetID"
+   ],
+   "rows": [
+    [
+     1,
+     "Phobos",
+     11,
+     1
+    ],
+    [
+     2,
+     "Deimos",
+     6,
+     1
+    ],
+    [
+     3,
+     "Europa",
+     1560,
+     2
+    ],
+    [
+     4,
+     "Io",
+     1821,
+     2
+    ],
+    [
+     5,
+     "Callisto",
+     2410,
+     2
+    ]
+   ]
+  },
+  "key": "PlanetID",
+  "task": "Show the <b>moon name</b> and <b>planet name</b> of every moon, <b>largest radius first</b>.",
+  "model": "SELECT MoonName, PlanetName FROM tblPlanet, tblMoon WHERE tblPlanet.PlanetID = tblMoon.PlanetID ORDER BY Radius DESC",
+  "order": true,
+  "skills": [
+   "join",
+   "sort"
+  ],
+  "hints": [
+   "Sort on Radius.",
+   "'Largest first' is DESC."
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "MoonName",
+   "PlanetName"
+  ],
+  "expectedRows": [
+   [
+    "Callisto",
+    "Jupiter"
+   ],
+   [
+    "Io",
+    "Jupiter"
+   ],
+   [
+    "Europa",
+    "Jupiter"
+   ],
+   [
+    "Phobos",
+    "Mars"
+   ],
+   [
+    "Deimos",
+    "Mars"
+   ]
+  ]
+ },
+ {
+  "id": "q_gig1",
+  "level": 5,
+  "levelName": "Level 5: Boss level",
+  "title": "Gig night",
+  "scenario": "LiveWire links venues to the concerts booked there.",
+  "A": {
+   "name": "tblVenue",
+   "cols": [
+    "VenueID",
+    "VenueName",
+    "City"
+   ],
+   "rows": [
+    [
+     1,
+     "The Arch",
+     "Leeds"
+    ],
+    [
+     2,
+     "O2 Hall",
+     "Hull"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblConcert",
+   "cols": [
+    "ConcertID",
+    "Act",
+    "Genre",
+    "Price",
+    "VenueID"
+   ],
+   "rows": [
+    [
+     1,
+     "The Keys",
+     "Rock",
+     30,
+     1
+    ],
+    [
+     2,
+     "Nova",
+     "Pop",
+     25,
+     1
+    ],
+    [
+     3,
+     "DJ Max",
+     "Dance",
+     20,
+     2
+    ],
+    [
+     4,
+     "Lumen",
+     "Rock",
+     40,
+     2
+    ],
+    [
+     5,
+     "Echo",
+     "Pop",
+     35,
+     2
+    ]
+   ]
+  },
+  "key": "VenueID",
+  "task": "Show the <b>act</b> and <b>venue name</b> of every <b>Rock or Pop</b> concert, <b>cheapest first</b>.",
+  "model": "SELECT Act, VenueName FROM tblVenue, tblConcert WHERE tblVenue.VenueID = tblConcert.VenueID AND (Genre = \"Rock\" OR Genre = \"Pop\") ORDER BY Price ASC",
+  "order": true,
+  "skills": [
+   "join",
+   "boolean",
+   "sort"
+  ],
+  "hints": [
+   "Join, bracket the OR, then ORDER BY.",
+   "'Cheapest first' is ASC."
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "Act",
+   "VenueName"
+  ],
+  "expectedRows": [
+   [
+    "Nova",
+    "The Arch"
+   ],
+   [
+    "The Keys",
+    "The Arch"
+   ],
+   [
+    "Echo",
+    "O2 Hall"
+   ],
+   [
+    "Lumen",
+    "O2 Hall"
+   ]
+  ]
+ },
+ {
+  "id": "q_gig2",
+  "level": 5,
+  "levelName": "Level 5: Boss level",
+  "title": "Gig night",
+  "scenario": "LiveWire links venues to the concerts booked there.",
+  "A": {
+   "name": "tblVenue",
+   "cols": [
+    "VenueID",
+    "VenueName",
+    "City"
+   ],
+   "rows": [
+    [
+     1,
+     "The Arch",
+     "Leeds"
+    ],
+    [
+     2,
+     "O2 Hall",
+     "Hull"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblConcert",
+   "cols": [
+    "ConcertID",
+    "Act",
+    "Genre",
+    "Price",
+    "VenueID"
+   ],
+   "rows": [
+    [
+     1,
+     "The Keys",
+     "Rock",
+     30,
+     1
+    ],
+    [
+     2,
+     "Nova",
+     "Pop",
+     25,
+     1
+    ],
+    [
+     3,
+     "DJ Max",
+     "Dance",
+     20,
+     2
+    ],
+    [
+     4,
+     "Lumen",
+     "Rock",
+     40,
+     2
+    ],
+    [
+     5,
+     "Echo",
+     "Pop",
+     35,
+     2
+    ]
+   ]
+  },
+  "key": "VenueID",
+  "task": "Show the <b>act</b> and <b>venue name</b> of every concert costing <b>more than \u00a325</b>, <b>most expensive first</b>.",
+  "model": "SELECT Act, VenueName FROM tblVenue, tblConcert WHERE tblVenue.VenueID = tblConcert.VenueID AND Price > 25 ORDER BY Price DESC",
+  "order": true,
+  "skills": [
+   "join",
+   "filter",
+   "sort"
+  ],
+  "hints": [
+   "Price is a number \u2013 no quotes.",
+   "Filter with > 25, then ORDER BY Price DESC."
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "Act",
+   "VenueName"
+  ],
+  "expectedRows": [
+   [
+    "Lumen",
+    "O2 Hall"
+   ],
+   [
+    "Echo",
+    "O2 Hall"
+   ],
+   [
+    "The Keys",
+    "The Arch"
+   ]
+  ]
+ },
+ {
+  "id": "q_uni1",
+  "level": 5,
+  "levelName": "Level 5: Boss level",
+  "title": "University",
+  "scenario": "Hartley University links lecturers to their modules.",
+  "A": {
+   "name": "tblLecturer",
+   "cols": [
+    "LecturerID",
+    "LecturerName",
+    "Dept"
+   ],
+   "rows": [
+    [
+     1,
+     "Dr Fox",
+     "CS"
+    ],
+    [
+     2,
+     "Dr Gill",
+     "Maths"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblModule",
+   "cols": [
+    "ModuleID",
+    "ModuleName",
+    "Credits",
+    "Level",
+    "LecturerID"
+   ],
+   "rows": [
+    [
+     1,
+     "Databases",
+     20,
+     5,
+     1
+    ],
+    [
+     2,
+     "Networks",
+     10,
+     5,
+     1
+    ],
+    [
+     3,
+     "Algebra",
+     20,
+     4,
+     2
+    ],
+    [
+     4,
+     "Calculus",
+     20,
+     5,
+     2
+    ],
+    [
+     5,
+     "Logic",
+     15,
+     5,
+     2
+    ]
+   ]
+  },
+  "key": "LecturerID",
+  "task": "Show the <b>module name</b> and <b>lecturer name</b> of every <b>Level 5</b> module worth <b>more than 15 credits</b>, <b>sorted A\u2013Z by module name</b>.",
+  "model": "SELECT ModuleName, LecturerName FROM tblLecturer, tblModule WHERE tblLecturer.LecturerID = tblModule.LecturerID AND Level = 5 AND Credits > 15 ORDER BY ModuleName ASC",
+  "order": true,
+  "skills": [
+   "join",
+   "boolean",
+   "relop",
+   "sort"
+  ],
+  "hints": [
+   "Level and Credits are numbers \u2013 no quotes.",
+   "Two conditions with AND, then ORDER BY ModuleName ASC."
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "ModuleName",
+   "LecturerName"
+  ],
+  "expectedRows": [
+   [
+    "Calculus",
+    "Dr Gill"
+   ],
+   [
+    "Databases",
+    "Dr Fox"
+   ]
+  ]
+ },
+ {
+  "id": "q_uni2",
+  "level": 5,
+  "levelName": "Level 5: Boss level",
+  "title": "University",
+  "scenario": "Hartley University links lecturers to their modules.",
+  "A": {
+   "name": "tblLecturer",
+   "cols": [
+    "LecturerID",
+    "LecturerName",
+    "Dept"
+   ],
+   "rows": [
+    [
+     1,
+     "Dr Fox",
+     "CS"
+    ],
+    [
+     2,
+     "Dr Gill",
+     "Maths"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblModule",
+   "cols": [
+    "ModuleID",
+    "ModuleName",
+    "Credits",
+    "Level",
+    "LecturerID"
+   ],
+   "rows": [
+    [
+     1,
+     "Databases",
+     20,
+     5,
+     1
+    ],
+    [
+     2,
+     "Networks",
+     10,
+     5,
+     1
+    ],
+    [
+     3,
+     "Algebra",
+     20,
+     4,
+     2
+    ],
+    [
+     4,
+     "Calculus",
+     20,
+     5,
+     2
+    ],
+    [
+     5,
+     "Logic",
+     15,
+     5,
+     2
+    ]
+   ]
+  },
+  "key": "LecturerID",
+  "task": "Show the <b>module name</b> and <b>lecturer name</b> of every module worth <b>exactly 20 credits</b>, <b>sorted A\u2013Z by module name</b>.",
+  "model": "SELECT ModuleName, LecturerName FROM tblLecturer, tblModule WHERE tblLecturer.LecturerID = tblModule.LecturerID AND Credits = 20 ORDER BY ModuleName ASC",
+  "order": true,
+  "skills": [
+   "join",
+   "filter",
+   "sort"
+  ],
+  "hints": [
+   "'exactly 20' uses = (Credits is a number).",
+   "Then sort A\u2013Z with ORDER BY ... ASC."
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "ModuleName",
+   "LecturerName"
+  ],
+  "expectedRows": [
+   [
+    "Algebra",
+    "Dr Gill"
+   ],
+   [
+    "Calculus",
+    "Dr Gill"
+   ],
+   [
+    "Databases",
+    "Dr Fox"
+   ]
+  ]
+ },
+ {
+  "id": "q_airline1",
+  "level": 5,
+  "levelName": "Level 5: Boss level",
+  "title": "Airline",
+  "scenario": "SkyLink links airlines to their flights.",
+  "A": {
+   "name": "tblAirline",
+   "cols": [
+    "AirlineID",
+    "AirlineName",
+    "Country"
+   ],
+   "rows": [
+    [
+     1,
+     "BlueJet",
+     "UK"
+    ],
+    [
+     2,
+     "AirNova",
+     "Spain"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblFlight",
+   "cols": [
+    "FlightID",
+    "Destination",
+    "Duration",
+    "Price",
+    "AirlineID"
+   ],
+   "rows": [
+    [
+     1,
+     "Rome",
+     3,
+     80,
+     1
+    ],
+    [
+     2,
+     "Paris",
+     2,
+     45,
+     1
+    ],
+    [
+     3,
+     "Oslo",
+     2,
+     120,
+     2
+    ],
+    [
+     4,
+     "Faro",
+     3,
+     60,
+     2
+    ],
+    [
+     5,
+     "Nice",
+     2,
+     40,
+     2
+    ]
+   ]
+  },
+  "key": "AirlineID",
+  "task": "Show the <b>destination</b> and <b>airline name</b> of every flight costing <b>less than \u00a3100</b> that is <b>3 hours or longer</b>, <b>cheapest first</b>.",
+  "model": "SELECT Destination, AirlineName FROM tblAirline, tblFlight WHERE tblAirline.AirlineID = tblFlight.AirlineID AND Price < 100 AND Duration >= 3 ORDER BY Price ASC",
+  "order": true,
+  "skills": [
+   "join",
+   "boolean",
+   "relop",
+   "sort"
+  ],
+  "hints": [
+   "Price and Duration are numbers.",
+   "Two conditions with AND, then ORDER BY Price ASC."
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "Destination",
+   "AirlineName"
+  ],
+  "expectedRows": [
+   [
+    "Faro",
+    "AirNova"
+   ],
+   [
+    "Rome",
+    "BlueJet"
+   ]
+  ]
+ },
+ {
+  "id": "q_airline2",
+  "level": 5,
+  "levelName": "Level 5: Boss level",
+  "title": "Airline",
+  "scenario": "SkyLink links airlines to their flights.",
+  "A": {
+   "name": "tblAirline",
+   "cols": [
+    "AirlineID",
+    "AirlineName",
+    "Country"
+   ],
+   "rows": [
+    [
+     1,
+     "BlueJet",
+     "UK"
+    ],
+    [
+     2,
+     "AirNova",
+     "Spain"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblFlight",
+   "cols": [
+    "FlightID",
+    "Destination",
+    "Duration",
+    "Price",
+    "AirlineID"
+   ],
+   "rows": [
+    [
+     1,
+     "Rome",
+     3,
+     80,
+     1
+    ],
+    [
+     2,
+     "Paris",
+     2,
+     45,
+     1
+    ],
+    [
+     3,
+     "Oslo",
+     2,
+     120,
+     2
+    ],
+    [
+     4,
+     "Faro",
+     3,
+     60,
+     2
+    ],
+    [
+     5,
+     "Nice",
+     2,
+     40,
+     2
+    ]
+   ]
+  },
+  "key": "AirlineID",
+  "task": "Show the <b>destination</b> and <b>airline name</b> of every flight costing <b>\u00a360 or less</b>, <b>cheapest first</b>.",
+  "model": "SELECT Destination, AirlineName FROM tblAirline, tblFlight WHERE tblAirline.AirlineID = tblFlight.AirlineID AND Price <= 60 ORDER BY Price ASC",
+  "order": true,
+  "skills": [
+   "join",
+   "filter",
+   "sort"
+  ],
+  "hints": [
+   "'60 or less' is the <= operator.",
+   "Then ORDER BY Price ASC for cheapest first."
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "Destination",
+   "AirlineName"
+  ],
+  "expectedRows": [
+   [
+    "Nice",
+    "AirNova"
+   ],
+   [
+    "Paris",
+    "BlueJet"
+   ],
+   [
+    "Faro",
+    "AirNova"
+   ]
+  ]
+ },
+ {
+  "id": "q_bakery1",
+  "level": 5,
+  "levelName": "Level 5: Boss level",
+  "title": "Bakery",
+  "scenario": "Sweet Street links bakers to their cakes.",
+  "A": {
+   "name": "tblBaker",
+   "cols": [
+    "BakerID",
+    "BakerName",
+    "Town"
+   ],
+   "rows": [
+    [
+     1,
+     "Rosa",
+     "Ripon"
+    ],
+    [
+     2,
+     "Sam",
+     "Thirsk"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblCake",
+   "cols": [
+    "CakeID",
+    "CakeName",
+    "Flavour",
+    "Price",
+    "BakerID"
+   ],
+   "rows": [
+    [
+     1,
+     "Dream",
+     "Chocolate",
+     12,
+     1
+    ],
+    [
+     2,
+     "Sunrise",
+     "Lemon",
+     8,
+     1
+    ],
+    [
+     3,
+     "Cloud",
+     "Vanilla",
+     6,
+     1
+    ],
+    [
+     4,
+     "Zest",
+     "Lemon",
+     10,
+     2
+    ],
+    [
+     5,
+     "Fudge",
+     "Chocolate",
+     9,
+     2
+    ]
+   ]
+  },
+  "key": "BakerID",
+  "task": "Show the <b>cake name</b> and <b>baker name</b> of every <b>Chocolate or Lemon</b> cake costing <b>\u00a310 or less</b>, <b>most expensive first</b>.",
+  "model": "SELECT CakeName, BakerName FROM tblBaker, tblCake WHERE tblBaker.BakerID = tblCake.BakerID AND (Flavour = \"Chocolate\" OR Flavour = \"Lemon\") AND Price <= 10 ORDER BY Price DESC",
+  "order": true,
+  "skills": [
+   "join",
+   "boolean",
+   "relop",
+   "sort"
+  ],
+  "hints": [
+   "Bracket the OR flavour part, then AND Price <= 10.",
+   "'Most expensive first' is ORDER BY Price DESC."
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "CakeName",
+   "BakerName"
+  ],
+  "expectedRows": [
+   [
+    "Zest",
+    "Sam"
+   ],
+   [
+    "Fudge",
+    "Sam"
+   ],
+   [
+    "Sunrise",
+    "Rosa"
+   ]
+  ]
+ },
+ {
+  "id": "q_bakery2",
+  "level": 5,
+  "levelName": "Level 5: Boss level",
+  "title": "Bakery",
+  "scenario": "Sweet Street links bakers to their cakes.",
+  "A": {
+   "name": "tblBaker",
+   "cols": [
+    "BakerID",
+    "BakerName",
+    "Town"
+   ],
+   "rows": [
+    [
+     1,
+     "Rosa",
+     "Ripon"
+    ],
+    [
+     2,
+     "Sam",
+     "Thirsk"
+    ]
+   ]
+  },
+  "B": {
+   "name": "tblCake",
+   "cols": [
+    "CakeID",
+    "CakeName",
+    "Flavour",
+    "Price",
+    "BakerID"
+   ],
+   "rows": [
+    [
+     1,
+     "Dream",
+     "Chocolate",
+     12,
+     1
+    ],
+    [
+     2,
+     "Sunrise",
+     "Lemon",
+     8,
+     1
+    ],
+    [
+     3,
+     "Cloud",
+     "Vanilla",
+     6,
+     1
+    ],
+    [
+     4,
+     "Zest",
+     "Lemon",
+     10,
+     2
+    ],
+    [
+     5,
+     "Fudge",
+     "Chocolate",
+     9,
+     2
+    ]
+   ]
+  },
+  "key": "BakerID",
+  "task": "Show the <b>cake name</b> and <b>baker name</b> of every <b>Lemon</b> cake costing <b>\u00a310 or less</b>, <b>cheapest first</b>.",
+  "model": "SELECT CakeName, BakerName FROM tblBaker, tblCake WHERE tblBaker.BakerID = tblCake.BakerID AND Flavour = \"Lemon\" AND Price <= 10 ORDER BY Price ASC",
+  "order": true,
+  "skills": [
+   "join",
+   "boolean",
+   "sort"
+  ],
+  "hints": [
+   "Flavour = \"Lemon\" AND Price <= 10.",
+   "'Cheapest first' is ORDER BY Price ASC."
+  ],
+  "revealAnswer": false,
+  "expectedColumns": [
+   "CakeName",
+   "BakerName"
+  ],
+  "expectedRows": [
+   [
+    "Sunrise",
+    "Rosa"
+   ],
+   [
+    "Zest",
+    "Sam"
+   ]
+  ]
+ }
+];</script>
+<script>
+(function(){
+"use strict";
+var mark=window.SQLEngine.mark, run=window.SQLEngine.run;
+var SAVE="joinacademy_v1";
+var state={solved:{},hints:{},attempts:{},points:0,streak:0,best:0,idx:0,badges:{}};
+try{var s=JSON.parse(localStorage.getItem(SAVE)||"null"); if(s)state=Object.assign(state,s);}catch(e){}
+var start=Date.now();
+
+function save(){ try{localStorage.setItem(SAVE,JSON.stringify(state));}catch(e){} }
+function tablesOf(q){return [{name:q.A.name,cols:q.A.cols,rows:q.A.rows},{name:q.B.name,cols:q.B.cols,rows:q.B.rows}];}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function solvedCount(){return Object.keys(state.solved).length;}
+
+// ---------- render reference panel ----------
+function dbTable(t,keyName,isPK){
+  var h='<div class="tbl-wrap"><table class="db"><caption>'+esc(t.name)+'</caption><thead><tr>';
+  t.cols.forEach(function(c){var k=c.toLowerCase()===keyName.toLowerCase(); h+='<th class="'+(k?(isPK?'k':'fk'):'')+'">'+esc(c)+'</th>';});
+  h+='</tr></thead><tbody>';
+  t.rows.forEach(function(r){ h+='<tr>'; r.forEach(function(v,i){var k=t.cols[i].toLowerCase()===keyName.toLowerCase(); h+='<td class="'+(k?(isPK?'k':'fk'):'')+'">'+esc(v)+'</td>';}); h+='</tr>'; });
+  return h+'</tbody></table></div>';
+}
+function renderRef(){
+  var q=QUESTIONS[state.idx];
+  var chips=q.skills.map(function(s){return '<span class="chip">'+esc(s)+'</span>';}).join('');
+  var el=document.getElementById('refPanel');
+  el.innerHTML=
+    '<div class="eyebrow">'+esc(q.levelName)+' · Mission '+(state.idx+1)+' of '+QUESTIONS.length+'</div>'+
+    '<h2 class="qtitle">'+esc(q.title)+'</h2>'+
+    '<p class="scenario">'+esc(q.scenario)+'</p>'+
+    '<div class="task">'+q.task+'</div>'+
+    '<div class="chips">'+chips+'</div>'+
+    dbTable(q.A,q.key,true)+
+    dbTable(q.B,q.key,false)+
+    // From Level 4 the join scaffold is removed so students recall it independently.
+    (q.level<4
+      ? '<div class="linkline"><span class="keytag pk">Primary key</span><span class="keytag fk">Foreign key</span>'+
+          '<span>Join with</span><span class="keymono">'+esc(q.A.name)+'.'+esc(q.key)+' = '+esc(q.B.name)+'.'+esc(q.key)+'</span></div>'
+      : '<div class="linkline"><span class="keytag pk">Primary key</span><span class="keytag fk">Foreign key</span></div>');
+  // Blank the editor placeholder scaffold from Level 4 up.
+  var edp=document.getElementById('editor');
+  if(edp) edp.placeholder = q.level<4 ? 'SELECT ... FROM ... , ... WHERE ... ' : '';
+}
+
+// ---------- header + map ----------
+function fmtTime(ms){var s=Math.floor(ms/1000);var m=Math.floor(s/60);return m+':'+('0'+(s%60)).slice(-2);}
+function renderHead(){
+  document.getElementById('sSolved').textContent=solvedCount()+'/'+QUESTIONS.length;
+  document.getElementById('sPoints').textContent=state.points;
+  document.getElementById('sStreak').textContent=state.streak;
+  document.getElementById('pfill').style.width=(solvedCount()/QUESTIONS.length*100)+'%';
+}
+function renderMap(){
+  var byLvl={};QUESTIONS.forEach(function(q,i){(byLvl[q.level]=byLvl[q.level]||[]).push(i);});
+  var html='';
+  Object.keys(byLvl).forEach(function(L){
+    html+='<div class="lvl"><em>L'+L+'</em>';
+    byLvl[L].forEach(function(i){
+      var cls='dot'+(state.solved[QUESTIONS[i].id]?' done':'')+(i===state.idx?' current':'');
+      html+='<button class="'+cls+'" data-i="'+i+'" title="'+esc(QUESTIONS[i].title)+'">'+(state.solved[QUESTIONS[i].id]?'✓':(i+1))+'</button>';
+    });
+    html+='</div>';
+  });
+  var m=document.getElementById('map');m.innerHTML=html;
+  Array.prototype.forEach.call(m.querySelectorAll('.dot'),function(b){b.onclick=function(){go(+b.dataset.i);};});
+}
+
+// ---------- results + feedback ----------
+function resultTable(res){
+  if(!res||res.error) return '';
+  var h='<div class="resbar">'+res.rows.length+' row'+(res.rows.length===1?'':'s')+' returned</div><div class="tbl-wrap"><table class="db"><thead><tr>';
+  res.columns.forEach(function(c){h+='<th>'+esc(c)+'</th>';}); h+='</tr></thead><tbody>';
+  if(res.rows.length===0) h+='<tr><td colspan="'+Math.max(1,res.columns.length)+'" style="color:var(--muted)">(no rows)</td></tr>';
+  res.rows.slice(0,50).forEach(function(r){h+='<tr>'+r.map(function(v){return '<td>'+esc(v)+'</td>';}).join('')+'</tr>';});
+  h+='</tbody></table></div>';
+  if(res.rows.length>50)h+='<div class="resbar">showing first 50 rows</div>';
+  return h;
+}
+function showRun(){
+  var q=QUESTIONS[state.idx]; var sql=editor.value;
+  var res=run(tablesOf(q),sql);
+  var out=document.getElementById('out');
+  if(res.error){ out.innerHTML='<div class="resbar">Result</div><div class="err">⚠ '+esc(res.error)+'</div>'; }
+  else out.innerHTML='<div class="resbar" style="color:var(--teal)">Result</div>'+resultTable(res);
+}
+function fb(kind,ic,html){document.getElementById('out').insertAdjacentHTML('beforeend','<div class="fb '+kind+'"><span class="ic">'+ic+'</span><div>'+html+'</div></div>');}
+
+function showCheck(){
+  var q=QUESTIONS[state.idx]; var sql=editor.value.trim();
+  if(!sql){toast("Type a query first");return;}
+  var r=mark(q,sql);
+  var out=document.getElementById('out');
+  // show their result table (if any) then feedback
+  out.innerHTML = r.result? ('<div class="resbar">Your result</div>'+resultTable(r.result)) : '';
+  if(r.correct){
+    var firstTime=!state.solved[q.id];
+    if(firstTime){
+      var pts=100 + ((state.attempts[q.id]||0)===0 && (state.hints[q.id]||0)===0?50:0) - 20*(state.hints[q.id]||0);
+      if(pts<40)pts=40;
+      state.solved[q.id]=true; state.points+=pts; state.streak+=1; if(state.streak>state.best)state.best=state.streak;
+      fb('ok','✓','<b>'+esc(r.feedback)+'</b><br>+'+pts+' points'+(state.streak>1?' · '+state.streak+' in a row 🔥':'')+esc(r.feedback.indexOf('tip:')>-1?'':''));
+      checkBadge(q.level); confetti();
+      if(solvedCount()===QUESTIONS.length) setTimeout(victory,600);
+    } else {
+      fb('ok','✓','<b>Correct again — already solved.</b>');
+    }
+    save();renderHead();renderMap();
+  } else {
+    state.attempts[q.id]=(state.attempts[q.id]||0)+1; state.streak=0;
+    fb('no','✗',esc(r.feedback));
+    save();renderHead();renderMap();
+  }
+}
+function useHint(){
+  var q=QUESTIONS[state.idx]; var used=state.hints[q.id]||0;
+  // Hints are conceptual. The full model answer is offered as one extra step, but ONLY on Level 1.
+  var total=q.hints.length + (q.revealAnswer?1:0);
+  if(used>=total){ fb('hint','💡','You have seen all the hints for this one. Give it a go in the editor below.'); return; }
+  var isAnswer=(q.revealAnswer && used===q.hints.length);
+  state.hints[q.id]=used+1; save();
+  if(isAnswer) fb('hint','💡','<b>Model answer:</b> <code>'+esc(q.model)+'</code>');
+  else fb('hint','💡','<b>Hint '+(used+1)+':</b> '+esc(q.hints[used]));
+}
+
+// ---------- badges / toast / confetti / victory ----------
+var LVLNAME={1:"Linker",2:"Filter Finder",3:"Logic Boss",4:"Sorter",5:"Join Master"};
+function checkBadge(L){
+  var all=QUESTIONS.filter(function(q){return q.level===L;}).every(function(q){return state.solved[q.id];});
+  if(all && !state.badges[L]){ state.badges[L]=true; save(); toast("🏅 Badge unlocked: "+LVLNAME[L]+"!"); }
+}
+var toastT;
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show');},2600);}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  var cv=document.getElementById('confetti');cv.hidden=false;var ctx=cv.getContext('2d');
+  var W=cv.width=innerWidth,H=cv.height=innerHeight;var cols=['#00857a','#c9781f','#ffd98a','#39d6c3','#1e2761'];
+  var P=[];for(var i=0;i<120;i++)P.push({x:W/2,y:H*0.3,vx:(Math.random()-.5)*11,vy:Math.random()*-11-3,g:.28+Math.random()*.2,s:5+Math.random()*7,c:cols[i%cols.length],r:Math.random()*6,vr:(Math.random()-.5)*.4});
+  var t0=Date.now();
+  (function anim(){var e=Date.now()-t0;ctx.clearRect(0,0,W,H);P.forEach(function(p){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);ctx.restore();});
+    if(e<1400)requestAnimationFrame(anim); else {cv.hidden=true;ctx.clearRect(0,0,W,H);}})();
+}
+function victory(){
+  var mins=fmtTime(Date.now()-start);
+  var ov=document.createElement('div');ov.className='overlay';
+  ov.innerHTML='<div class="card"><div style="font-size:42px">🏆</div><h2>Join Master!</h2>'+
+    '<p style="color:var(--muted);margin:4px 0 0">You solved all '+QUESTIONS.length+' missions.</p>'+
+    '<div class="big">'+state.points+'</div><p style="color:var(--muted);margin:0">points · best streak '+state.best+' · time '+mins+'</p>'+
+    '<div class="btns" style="justify-content:center;margin-top:18px"><button class="btn check" id="vClose">Keep practising</button></div></div>';
+  document.body.appendChild(ov);confetti();
+  ov.querySelector('#vClose').onclick=function(){ov.remove();};
+  ov.onclick=function(e){if(e.target===ov)ov.remove();};
+}
+
+// ---------- navigation ----------
+var editor=document.getElementById('editor');var drafts={};
+function go(i){
+  if(i<0||i>=QUESTIONS.length)return;
+  drafts[QUESTIONS[state.idx].id]=editor.value;
+  state.idx=i;save();
+  editor.value=drafts[QUESTIONS[i].id]||'';
+  document.getElementById('out').innerHTML='';
+  renderRef();renderHead();renderMap();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.getElementById('btnRun').onclick=showRun;
+document.getElementById('btnCheck').onclick=showCheck;
+document.getElementById('btnHint').onclick=useHint;
+document.getElementById('btnReset').onclick=function(){editor.value='';editor.focus();};
+document.getElementById('btnPrev').onclick=function(){go(state.idx-1);};
+document.getElementById('btnNext').onclick=function(){go(state.idx+1);};
+editor.addEventListener('keydown',function(e){ if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();showRun();} });
+document.getElementById('btnTheme').onclick=function(){
+  var cur=document.documentElement.getAttribute('data-theme');
+  var dark=cur?cur==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+  document.documentElement.setAttribute('data-theme',dark?'light':'dark');
+};
+document.getElementById('btnResetAll').onclick=function(){
+  if(window.__confirmReset){ state={solved:{},hints:{},attempts:{},points:0,streak:0,best:0,idx:0,badges:{}};drafts={};editor.value='';save();go(0);toast("Progress reset");window.__confirmReset=false; }
+  else { window.__confirmReset=true; toast("Tap reset again to confirm"); setTimeout(function(){window.__confirmReset=false;},3000); }
+};
+setInterval(function(){document.getElementById('sTime').textContent=fmtTime(Date.now()-start);},1000);
+
+renderRef();renderHead();renderMap();
+})();
+</script>
+
+</body></html>

@@ -138,6 +138,7 @@ table.db th.fk{background:var(--fkL)}
 .fb b{color:inherit}
 .fb code{font-family:var(--mono);font-size:13px;background:rgba(0,0,0,.06);padding:1px 5px;border-radius:5px}
 .hintnote{display:inline-block;margin-top:5px;color:var(--muted);font-size:12.5px}
+.ptbreak{color:var(--muted);font-size:12.5px;font-weight:500}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fb code{background:rgba(255,255,255,.1)}}
 :root[data-theme="dark"] .fb code{background:rgba(255,255,255,.1)}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
@@ -493,23 +494,27 @@ table.db th.fk{background:var(--fkL)}
     // columns
     if(!colSetEq(res.columns, q.expectedColumns))
       return {correct:false, feedback:"Check the fields you are displaying – the question asks for "+q.expectedColumns.join(" and ")+".", result:res};
+    // Align the student's columns to the expected order so that selecting the fields in a
+    // different order (e.g. "SELECT PetName, FirstName") is still marked on the data, not the layout.
+    var colIndex={}; res.columns.forEach(function(c,i){ colIndex[String(c).toLowerCase()]=i; });
+    var arows=res.rows.map(function(r){ return q.expectedColumns.map(function(cn){ return r[colIndex[String(cn).toLowerCase()]]; }); });
     // rows
-    var exact = q.order ? seqEq(res.rows,q.expectedRows) : multisetEq(res.rows,q.expectedRows);
+    var exact = q.order ? seqEq(arows,q.expectedRows) : multisetEq(arows,q.expectedRows);
     if(exact){
-      // also require the displayed column ORDER to match for full marks? be lenient: accept either order, note if swapped
-      var note = colSeqEq(res.columns,q.expectedColumns)? "" : " (tip: the usual order is "+q.expectedColumns.join(", ")+")";
+      // Correct either way; if the columns are in a different order, nudge gently.
+      var note = colSeqEq(res.columns,q.expectedColumns)? "" : " (tip: the usual column order is "+q.expectedColumns.join(", ")+")";
       return {correct:true, feedback:"Correct – well done!"+note, result:res};
     }
     // diagnostics
-    if(q.order && multisetEq(res.rows,q.expectedRows))
+    if(q.order && multisetEq(arows,q.expectedRows))
       return {correct:false, feedback:"Right rows, wrong order. Check your ORDER BY – ascending (ASC) vs descending (DESC), and the field you sort on.", result:res};
-    if(res.rows.length===0)
+    if(arows.length===0)
       return {correct:false, feedback:"No rows came back. Check your condition – spelling and capital letters, speech marks around text, and the right operator.", result:res};
-    if((meta.joinCount||0)===0 && res.rows.length>q.expectedRows.length)
+    if((meta.joinCount||0)===0 && arows.length>q.expectedRows.length)
       return {correct:false, feedback:"It looks like every row is paired with every row. Add the join: "+q.A.name+"."+q.key+" = "+q.B.name+"."+q.key+".", result:res};
-    if(subsetOf(q.expectedRows,res.rows))
+    if(subsetOf(q.expectedRows,arows))
       return {correct:false, feedback:"You have some extra rows. Tighten your condition so only the asked-for rows are shown.", result:res};
-    if(subsetOf(res.rows,q.expectedRows))
+    if(subsetOf(arows,q.expectedRows))
       return {correct:false, feedback:"You are missing some rows. Check your condition or operator (e.g. > vs >=).", result:res};
     return {correct:false, feedback:"Not quite. Compare your result with exactly what the question asks for.", result:res};
   }
@@ -4377,6 +4382,8 @@ var SAVE="joinacademy_v1";
 var state={solved:{},hints:{},attempts:{},points:0,streak:0,best:0,idx:0,badges:{},revealed:{}};
 try{var s=JSON.parse(localStorage.getItem(SAVE)||"null"); if(s)state=Object.assign(state,s);}catch(e){}
 if(!state.revealed)state.revealed={};
+// ---- scoring: full marks first time, minus attempts and hints, plus a streak bonus ----
+var BASE_PTS=100, ATTEMPT_PEN=15, HINT_PEN=20, MIN_PTS=20, STREAK_STEP=10, STREAK_CAP=5;
 var start=Date.now();
 
 function save(){ try{localStorage.setItem(SAVE,JSON.stringify(state));}catch(e){} }
@@ -4554,10 +4561,25 @@ function showCheck(){
   if(r.correct){
     var firstTime=!state.solved[q.id];
     if(firstTime){
-      var pts=100 + ((state.attempts[q.id]||0)===0 && (state.hints[q.id]||0)===0?50:0) - 20*(state.hints[q.id]||0);
-      if(pts<40)pts=40;
-      state.solved[q.id]=true; state.points+=pts; state.streak+=1; if(state.streak>state.best)state.best=state.streak;
-      fb('ok','✓','<b>'+esc(r.feedback)+'</b><br>+'+pts+' points'+(state.streak>1?' · '+state.streak+' in a row 🔥':'')+esc(r.feedback.indexOf('tip:')>-1?'':''));
+      // Full marks for a clean first-time solve; attempts and hints each chip away; a streak adds a bonus.
+      var revealed=!!state.revealed[q.id];
+      var attempts=state.attempts[q.id]||0, hintsUsed=state.hints[q.id]||0;
+      var attemptPen=ATTEMPT_PEN*attempts, hintPen=HINT_PEN*hintsUsed;
+      var raw=BASE_PTS-attemptPen-hintPen;
+      var earned=raw<MIN_PTS?MIN_PTS:raw;
+      var streakBonus=0;
+      if(!revealed){ state.streak+=1; if(state.streak>state.best)state.best=state.streak; streakBonus=Math.min(state.streak-1,STREAK_CAP)*STREAK_STEP; }
+      var total=earned+streakBonus;
+      state.solved[q.id]=true; state.points+=total;
+      var parts=[BASE_PTS+' base'];
+      if(attemptPen) parts.push('−'+attemptPen+' ('+attempts+(attempts===1?' try':' tries')+')');
+      if(hintPen) parts.push('−'+hintPen+' ('+hintsUsed+(hintsUsed===1?' hint':' hints')+')');
+      if(raw<MIN_PTS) parts.push('min '+MIN_PTS);
+      if(streakBonus) parts.push('+'+streakBonus+' streak ×'+state.streak);
+      var msg='<b>'+esc(r.feedback)+'</b><br>+'+total+' points <span class="ptbreak">('+parts.join(', ')+')</span>';
+      if(!revealed && state.streak>1) msg+=' · '+state.streak+' in a row 🔥';
+      if(revealed) msg+='<br><span class="hintnote">Answer was revealed: no streak bonus, and this one is not counted as solved.</span>';
+      fb('ok','✓',msg);
       checkBadge(q.level); confetti();
       if(doneCount()===QUESTIONS.length) setTimeout(victory,600);
     } else {

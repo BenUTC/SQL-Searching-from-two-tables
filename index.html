@@ -60,6 +60,7 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:li
 .dot.done{background:var(--teal);border-color:var(--teal);color:#04231f}
 .dot.current{border-color:var(--amber);box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 32%,transparent);color:var(--ink)}
 .dot.done.current{color:#04231f}
+.dot.revealed{background:var(--amber);border-color:var(--amber);color:#2a1800}
 
 /* main grid */
 main{padding-block:4px 30px}
@@ -107,6 +108,22 @@ table.db th.fk{background:var(--fkL)}
 .btn:disabled{opacity:.5;cursor:default}
 .hintkey{font-size:11px;color:var(--muted);margin-left:auto;align-self:center}
 
+/* interactive scaffolds (Level 1 Q1 Parsons, Q2 fill-the-gaps) */
+.whelp{font-size:12.5px;color:var(--muted);margin:0 0 10px}
+.parsons{display:flex;flex-direction:column;gap:8px}
+.pblock{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;cursor:grab}
+.pblock.dragging{opacity:.5;border-color:var(--teal)}
+.pblock.over{border-color:var(--teal);border-style:dashed}
+.pgrip{color:var(--muted);font-size:13px;letter-spacing:-2px;flex:none;user-select:none}
+.pcode{font-family:var(--mono);font-size:13.5px;color:var(--ink);flex:1;min-width:0;white-space:pre-wrap;word-break:break-word}
+.pmove{display:flex;flex-direction:column;gap:3px;flex:none}
+.pbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:6px;width:28px;height:20px;line-height:1;font-size:11px;padding:0;display:grid;place-items:center}
+.pbtn:disabled{opacity:.35;cursor:default}
+.fillbox{background:var(--surface2);border:1.5px solid var(--line);border-radius:11px;padding:13px 14px}
+.fillcode{font-family:var(--mono);font-size:14px;line-height:2.1;color:var(--ink);white-space:pre-wrap;word-break:break-word}
+.blank{font-family:var(--mono);font-size:13.5px;background:var(--surface);border:1.5px solid var(--teal);border-radius:6px;padding:2px 6px;color:var(--ink);margin:0 2px;min-width:54px;width:6ch}
+.blank:focus{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 22%,transparent)}
+
 /* results + feedback */
 .out{margin-top:13px}
 .resbar{font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:600}
@@ -120,6 +137,7 @@ table.db th.fk{background:var(--fkL)}
 :root[data-theme="dark"] .fb.hint{background:#2a2411;border-color:#5a4a1e;color:var(--amber)}
 .fb b{color:inherit}
 .fb code{font-family:var(--mono);font-size:13px;background:rgba(0,0,0,.06);padding:1px 5px;border-radius:5px}
+.hintnote{display:inline-block;margin-top:5px;color:var(--muted);font-size:12.5px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fb code{background:rgba(255,255,255,.1)}}
 :root[data-theme="dark"] .fb code{background:rgba(255,255,255,.1)}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
@@ -150,6 +168,7 @@ table.db th.fk{background:var(--fkL)}
     </div>
     <div class="stats">
       <div class="stat"><b id="sSolved">0/36</b><span>Solved</span></div>
+      <div class="stat"><b id="sHints">0</b><span>Hints</span></div>
       <div class="stat"><b id="sPoints">0</b><span>Points</span></div>
       <div class="stat streak"><b id="sStreak">0</b><span>Streak</span></div>
       <div class="stat"><b id="sTime">0:00</b><span>Time</span></div>
@@ -164,7 +183,8 @@ table.db th.fk{background:var(--fkL)}
     <div class="grid">
       <section class="panel ref" id="refPanel"></section>
       <section class="panel work">
-        <div class="wblabel"><h3>Your SQL query</h3><span class="hintkey">Run = Ctrl + Enter</span></div>
+        <div class="wblabel"><h3 id="wbtitle">Your SQL query</h3><span class="hintkey" id="runhint">Run = Ctrl + Enter</span></div>
+        <div id="widget" hidden></div>
         <textarea id="editor" class="ed" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="SQL query editor" placeholder="SELECT ... FROM ... , ... WHERE ... "></textarea>
         <div class="btns">
           <button class="btn run" id="btnRun">▶ Run</button>
@@ -593,6 +613,12 @@ table.db th.fk{background:var(--fkL)}
    "Match the primary key to the foreign key: tblOwner.OwnerID = tblPet.OwnerID"
   ],
   "revealAnswer": true,
+  "mode": "parsons",
+  "parsons": [
+   "SELECT FirstName, PetName",
+   "FROM tblOwner, tblPet",
+   "WHERE tblOwner.OwnerID = tblPet.OwnerID"
+  ],
   "expectedColumns": [
    "FirstName",
    "PetName"
@@ -715,6 +741,15 @@ table.db th.fk{background:var(--fkL)}
    "Surname is in tblOwner and Species is in tblPet \u2013 the join brings them together."
   ],
   "revealAnswer": true,
+  "mode": "fill",
+  "fill": {
+   "template": "SELECT Surname, Species {0} tblOwner, tblPet {1} tblOwner.OwnerID {2} tblPet.OwnerID",
+   "answers": [
+    "FROM",
+    "WHERE",
+    "="
+   ]
+  },
   "expectedColumns": [
    "Surname",
    "Species"
@@ -4339,21 +4374,27 @@ table.db th.fk{background:var(--fkL)}
 "use strict";
 var mark=window.SQLEngine.mark, run=window.SQLEngine.run;
 var SAVE="joinacademy_v1";
-var state={solved:{},hints:{},attempts:{},points:0,streak:0,best:0,idx:0,badges:{}};
+var state={solved:{},hints:{},attempts:{},points:0,streak:0,best:0,idx:0,badges:{},revealed:{}};
 try{var s=JSON.parse(localStorage.getItem(SAVE)||"null"); if(s)state=Object.assign(state,s);}catch(e){}
+if(!state.revealed)state.revealed={};
 var start=Date.now();
 
 function save(){ try{localStorage.setItem(SAVE,JSON.stringify(state));}catch(e){} }
 function tablesOf(q){return [{name:q.A.name,cols:q.A.cols,rows:q.A.rows},{name:q.B.name,cols:q.B.cols,rows:q.B.rows}];}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
-function solvedCount(){return Object.keys(state.solved).length;}
+function doneCount(){return Object.keys(state.solved).length;}
+// "Solved" credits only questions answered without revealing the model answer (Level 1 reveal).
+function solvedCount(){var n=0;for(var id in state.solved){if(!state.revealed[id])n++;}return n;}
+function totalHints(){var n=0;for(var k in state.hints)n+=state.hints[k];return n;}
 
 // ---------- render reference panel ----------
-function dbTable(t,keyName,isPK){
+function dbTable(t,keyName,isPK,highlight){
+  // Key highlighting is a Level 1 scaffold only; from Level 2 the columns look like any other.
+  function cls(c){ return (highlight && c.toLowerCase()===keyName.toLowerCase()) ? (isPK?'k':'fk') : ''; }
   var h='<div class="tbl-wrap"><table class="db"><caption>'+esc(t.name)+'</caption><thead><tr>';
-  t.cols.forEach(function(c){var k=c.toLowerCase()===keyName.toLowerCase(); h+='<th class="'+(k?(isPK?'k':'fk'):'')+'">'+esc(c)+'</th>';});
+  t.cols.forEach(function(c){ h+='<th class="'+cls(c)+'">'+esc(c)+'</th>'; });
   h+='</tr></thead><tbody>';
-  t.rows.forEach(function(r){ h+='<tr>'; r.forEach(function(v,i){var k=t.cols[i].toLowerCase()===keyName.toLowerCase(); h+='<td class="'+(k?(isPK?'k':'fk'):'')+'">'+esc(v)+'</td>';}); h+='</tr>'; });
+  t.rows.forEach(function(r){ h+='<tr>'; r.forEach(function(v,i){ h+='<td class="'+cls(t.cols[i])+'">'+esc(v)+'</td>'; }); h+='</tr>'; });
   return h+'</tbody></table></div>';
 }
 function renderRef(){
@@ -4366,22 +4407,23 @@ function renderRef(){
     '<p class="scenario">'+esc(q.scenario)+'</p>'+
     '<div class="task">'+q.task+'</div>'+
     '<div class="chips">'+chips+'</div>'+
-    dbTable(q.A,q.key,true)+
-    dbTable(q.B,q.key,false)+
-    // From Level 4 the join scaffold is removed so students recall it independently.
-    (q.level<4
+    dbTable(q.A,q.key,true,q.level<2)+
+    dbTable(q.B,q.key,false,q.level<2)+
+    // The key legend and join scaffold are a Level 1 support only; removed from Level 2 up.
+    (q.level<2
       ? '<div class="linkline"><span class="keytag pk">Primary key</span><span class="keytag fk">Foreign key</span>'+
           '<span>Join with</span><span class="keymono">'+esc(q.A.name)+'.'+esc(q.key)+' = '+esc(q.B.name)+'.'+esc(q.key)+'</span></div>'
-      : '<div class="linkline"><span class="keytag pk">Primary key</span><span class="keytag fk">Foreign key</span></div>');
-  // Blank the editor placeholder scaffold from Level 4 up.
+      : '');
+  // The SELECT...FROM...WHERE placeholder is a Level 1 prompt only; blank from Level 2 up.
   var edp=document.getElementById('editor');
-  if(edp) edp.placeholder = q.level<4 ? 'SELECT ... FROM ... , ... WHERE ... ' : '';
+  if(edp) edp.placeholder = q.level<2 ? 'SELECT ... FROM ... , ... WHERE ... ' : '';
 }
 
 // ---------- header + map ----------
 function fmtTime(ms){var s=Math.floor(ms/1000);var m=Math.floor(s/60);return m+':'+('0'+(s%60)).slice(-2);}
 function renderHead(){
   document.getElementById('sSolved').textContent=solvedCount()+'/'+QUESTIONS.length;
+  document.getElementById('sHints').textContent=totalHints();
   document.getElementById('sPoints').textContent=state.points;
   document.getElementById('sStreak').textContent=state.streak;
   document.getElementById('pfill').style.width=(solvedCount()/QUESTIONS.length*100)+'%';
@@ -4392,8 +4434,10 @@ function renderMap(){
   Object.keys(byLvl).forEach(function(L){
     html+='<div class="lvl"><em>L'+L+'</em>';
     byLvl[L].forEach(function(i){
-      var cls='dot'+(state.solved[QUESTIONS[i].id]?' done':'')+(i===state.idx?' current':'');
-      html+='<button class="'+cls+'" data-i="'+i+'" title="'+esc(QUESTIONS[i].title)+'">'+(state.solved[QUESTIONS[i].id]?'✓':(i+1))+'</button>';
+      var id=QUESTIONS[i].id, rev=!!state.revealed[id];
+      var cls='dot'+(state.solved[id]?' done':'')+(rev?' revealed':'')+(i===state.idx?' current':'');
+      var tip=esc(QUESTIONS[i].title)+(rev?' (answer revealed)':'');
+      html+='<button class="'+cls+'" data-i="'+i+'" title="'+tip+'">'+(state.solved[id]?'✓':(i+1))+'</button>';
     });
     html+='</div>';
   });
@@ -4413,7 +4457,7 @@ function resultTable(res){
   return h;
 }
 function showRun(){
-  var q=QUESTIONS[state.idx]; var sql=editor.value;
+  var q=QUESTIONS[state.idx]; var sql=currentSQL();
   var res=run(tablesOf(q),sql);
   var out=document.getElementById('out');
   if(res.error){ out.innerHTML='<div class="resbar">Result</div><div class="err">⚠ '+esc(res.error)+'</div>'; }
@@ -4421,9 +4465,88 @@ function showRun(){
 }
 function fb(kind,ic,html){document.getElementById('out').insertAdjacentHTML('beforeend','<div class="fb '+kind+'"><span class="ic">'+ic+'</span><div>'+html+'</div></div>');}
 
+// ---------- interactive scaffolds ----------
+var widgetState=null;
+function shuffle(a){ for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
+
+function buildParsons(q){
+  var blocks=q.parsons.slice();
+  var order=blocks.map(function(_,i){return i;});
+  do{ shuffle(order); }while(blocks.length>1 && order.every(function(v,i){return v===i;}));
+  var host=document.getElementById('widget');
+  function render(){
+    host.innerHTML='<p class="whelp">Drag the blocks, or use the ▲▼ buttons, to put the query in the correct order.</p><div class="parsons" id="parsonsList"></div>';
+    var list=document.getElementById('parsonsList');
+    order.forEach(function(bi,pos){
+      var row=document.createElement('div');
+      row.className='pblock'; row.setAttribute('draggable','true'); row.dataset.pos=pos;
+      row.innerHTML='<span class="pgrip" aria-hidden="true">⠿</span><code class="pcode">'+esc(blocks[bi])+'</code>'+
+        '<span class="pmove"><button class="pbtn" data-dir="-1" aria-label="Move up"'+(pos===0?' disabled':'')+'>▲</button>'+
+        '<button class="pbtn" data-dir="1" aria-label="Move down"'+(pos===order.length-1?' disabled':'')+'>▼</button></span>';
+      list.appendChild(row);
+    });
+    Array.prototype.forEach.call(list.querySelectorAll('.pbtn'),function(b){
+      b.onclick=function(){ var pos=+b.parentNode.parentNode.dataset.pos, np=pos+(+b.dataset.dir);
+        if(np<0||np>=order.length)return; var t=order[pos];order[pos]=order[np];order[np]=t; render(); };
+    });
+    var dragPos=null;
+    Array.prototype.forEach.call(list.querySelectorAll('.pblock'),function(row){
+      row.addEventListener('dragstart',function(e){dragPos=+row.dataset.pos;row.classList.add('dragging');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');}catch(_){}});
+      row.addEventListener('dragend',function(){dragPos=null;Array.prototype.forEach.call(list.querySelectorAll('.pblock'),function(r){r.classList.remove('dragging','over');});});
+      row.addEventListener('dragover',function(e){e.preventDefault();row.classList.add('over');});
+      row.addEventListener('dragleave',function(){row.classList.remove('over');});
+      row.addEventListener('drop',function(e){e.preventDefault();var dp=+row.dataset.pos;if(dragPos===null||dragPos===dp)return;var m=order.splice(dragPos,1)[0];order.splice(dp,0,m);render();});
+    });
+  }
+  render();
+  widgetState={ type:'parsons',
+    sql:function(){ return order.map(function(bi){return blocks[bi];}).join(' '); },
+    anyEmpty:function(){ return false; },
+    reset:function(){ do{ shuffle(order); }while(blocks.length>1 && order.every(function(v,i){return v===i;})); render(); } };
+}
+
+function buildFill(q){
+  var host=document.getElementById('widget');
+  var parts=q.fill.template.split(/\{(\d+)\}/); // even idx = literal text, odd idx = blank number
+  var html='<p class="whelp">Type the missing SQL into each gap, then Check your answer.</p><div class="fillbox"><code class="fillcode">';
+  for(var i=0;i<parts.length;i++){
+    if(i%2===0) html+=esc(parts[i]);
+    else html+='<input class="blank" data-bi="'+esc(parts[i])+'" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="missing SQL">';
+  }
+  host.innerHTML=html+'</code></div>';
+  function val(bi){ var inp=host.querySelector('.blank[data-bi="'+bi+'"]'); return inp?inp.value:''; }
+  widgetState={ type:'fill',
+    sql:function(){ var out=''; for(var i=0;i<parts.length;i++){ out += (i%2===0)? parts[i] : val(parts[i]); } return out; },
+    anyEmpty:function(){ return Array.prototype.some.call(host.querySelectorAll('.blank'),function(x){return !x.value.trim();}); },
+    reset:function(){ Array.prototype.forEach.call(host.querySelectorAll('.blank'),function(x){x.value='';}); var f=host.querySelector('.blank'); if(f)f.focus(); } };
+}
+
+function currentSQL(){ var q=QUESTIONS[state.idx]; if(!q.mode) return editor.value; return widgetState? widgetState.sql() : ''; }
+
+function setupWorkbench(q){
+  var mode=q.mode||'editor';
+  var widget=document.getElementById('widget'), run=document.getElementById('btnRun'),
+      runhint=document.getElementById('runhint'), title=document.getElementById('wbtitle'),
+      reset=document.getElementById('btnReset');
+  if(mode==='editor'){
+    widgetState=null; widget.hidden=true; widget.innerHTML='';
+    editor.hidden=false; run.hidden=false; if(runhint)runhint.hidden=false;
+    if(title)title.textContent='Your SQL query';
+    if(reset)reset.title='Clear the box';
+    editor.value=drafts[q.id]||'';
+  } else {
+    editor.hidden=true; run.hidden=true; if(runhint)runhint.hidden=true;
+    widget.hidden=false;
+    if(mode==='parsons'){ if(title)title.textContent='Arrange the query'; if(reset)reset.title='Shuffle again'; buildParsons(q); }
+    else { if(title)title.textContent='Fill in the gaps'; if(reset)reset.title='Clear the gaps'; buildFill(q); }
+  }
+}
+
 function showCheck(){
-  var q=QUESTIONS[state.idx]; var sql=editor.value.trim();
-  if(!sql){toast("Type a query first");return;}
+  var q=QUESTIONS[state.idx]; var mode=q.mode||'editor';
+  if(mode==='fill' && widgetState && widgetState.anyEmpty()){ toast("Fill in all the gaps first"); return; }
+  var sql=(currentSQL()||'').trim();
+  if(!sql){toast(mode==='parsons'?"Arrange the blocks first":"Type a query first");return;}
   var r=mark(q,sql);
   var out=document.getElementById('out');
   // show their result table (if any) then feedback
@@ -4436,7 +4559,7 @@ function showCheck(){
       state.solved[q.id]=true; state.points+=pts; state.streak+=1; if(state.streak>state.best)state.best=state.streak;
       fb('ok','✓','<b>'+esc(r.feedback)+'</b><br>+'+pts+' points'+(state.streak>1?' · '+state.streak+' in a row 🔥':'')+esc(r.feedback.indexOf('tip:')>-1?'':''));
       checkBadge(q.level); confetti();
-      if(solvedCount()===QUESTIONS.length) setTimeout(victory,600);
+      if(doneCount()===QUESTIONS.length) setTimeout(victory,600);
     } else {
       fb('ok','✓','<b>Correct again — already solved.</b>');
     }
@@ -4451,11 +4574,14 @@ function useHint(){
   var q=QUESTIONS[state.idx]; var used=state.hints[q.id]||0;
   // Hints are conceptual. The full model answer is offered as one extra step, but ONLY on Level 1.
   var total=q.hints.length + (q.revealAnswer?1:0);
-  if(used>=total){ fb('hint','💡','You have seen all the hints for this one. Give it a go in the editor below.'); return; }
+  if(used>=total){ fb('hint','💡','You have seen all the hints for this one. Give it a go below.'); return; }
   var isAnswer=(q.revealAnswer && used===q.hints.length);
-  state.hints[q.id]=used+1; save();
-  if(isAnswer) fb('hint','💡','<b>Model answer:</b> <code>'+esc(q.model)+'</code>');
+  state.hints[q.id]=used+1;
+  if(isAnswer && !state.solved[q.id]) state.revealed[q.id]=true;
+  save();
+  if(isAnswer) fb('hint','💡','<b>Model answer:</b> <code>'+esc(q.model)+'</code>'+(state.revealed[q.id]?'<br><span class="hintnote">Revealing the answer means this one will not count towards your Solved total.</span>':''));
   else fb('hint','💡','<b>Hint '+(used+1)+':</b> '+esc(q.hints[used]));
+  renderHead(); renderMap();
 }
 
 // ---------- badges / toast / confetti / victory ----------
@@ -4480,7 +4606,7 @@ function victory(){
   var ov=document.createElement('div');ov.className='overlay';
   ov.innerHTML='<div class="card"><div style="font-size:42px">🏆</div><h2>Join Master!</h2>'+
     '<p style="color:var(--muted);margin:4px 0 0">You solved all '+QUESTIONS.length+' missions.</p>'+
-    '<div class="big">'+state.points+'</div><p style="color:var(--muted);margin:0">points · best streak '+state.best+' · time '+mins+'</p>'+
+    '<div class="big">'+state.points+'</div><p style="color:var(--muted);margin:0">points · solved unaided '+solvedCount()+'/'+QUESTIONS.length+' · hints '+totalHints()+' · time '+mins+'</p>'+
     '<div class="btns" style="justify-content:center;margin-top:18px"><button class="btn check" id="vClose">Keep practising</button></div></div>';
   document.body.appendChild(ov);confetti();
   ov.querySelector('#vClose').onclick=function(){ov.remove();};
@@ -4491,17 +4617,20 @@ function victory(){
 var editor=document.getElementById('editor');var drafts={};
 function go(i){
   if(i<0||i>=QUESTIONS.length)return;
-  drafts[QUESTIONS[state.idx].id]=editor.value;
+  var prev=QUESTIONS[state.idx]; if(!prev.mode) drafts[prev.id]=editor.value;
   state.idx=i;save();
-  editor.value=drafts[QUESTIONS[i].id]||'';
   document.getElementById('out').innerHTML='';
-  renderRef();renderHead();renderMap();
+  renderRef();setupWorkbench(QUESTIONS[i]);renderHead();renderMap();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 document.getElementById('btnRun').onclick=showRun;
 document.getElementById('btnCheck').onclick=showCheck;
 document.getElementById('btnHint').onclick=useHint;
-document.getElementById('btnReset').onclick=function(){editor.value='';editor.focus();};
+document.getElementById('btnReset').onclick=function(){
+  var q=QUESTIONS[state.idx];
+  if(q.mode && widgetState){ widgetState.reset(); }
+  else { editor.value=''; editor.focus(); }
+};
 document.getElementById('btnPrev').onclick=function(){go(state.idx-1);};
 document.getElementById('btnNext').onclick=function(){go(state.idx+1);};
 editor.addEventListener('keydown',function(e){ if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();showRun();} });
@@ -4511,12 +4640,12 @@ document.getElementById('btnTheme').onclick=function(){
   document.documentElement.setAttribute('data-theme',dark?'light':'dark');
 };
 document.getElementById('btnResetAll').onclick=function(){
-  if(window.__confirmReset){ state={solved:{},hints:{},attempts:{},points:0,streak:0,best:0,idx:0,badges:{}};drafts={};editor.value='';save();go(0);toast("Progress reset");window.__confirmReset=false; }
+  if(window.__confirmReset){ state={solved:{},hints:{},attempts:{},points:0,streak:0,best:0,idx:0,badges:{},revealed:{}};drafts={};editor.value='';save();go(0);toast("Progress reset");window.__confirmReset=false; }
   else { window.__confirmReset=true; toast("Tap reset again to confirm"); setTimeout(function(){window.__confirmReset=false;},3000); }
 };
 setInterval(function(){document.getElementById('sTime').textContent=fmtTime(Date.now()-start);},1000);
 
-renderRef();renderHead();renderMap();
+renderRef();setupWorkbench(QUESTIONS[state.idx]);renderHead();renderMap();
 })();
 </script>
 
